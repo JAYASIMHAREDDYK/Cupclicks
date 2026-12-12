@@ -528,7 +528,7 @@ export default function App() {
                 </span>
               </h1>
               <p className="mt-2 max-w-2xl text-sm text-stone-600">
-                Upload 10–20 candidate resumes and configure job requirements to run 12 specialised LangGraph &amp; Codex CLI agents—surfacing verified quotes, missing information, and reproducible rankings.
+                Upload 1–20 candidate resumes and configure job requirements to run 12 specialised LangGraph &amp; Codex CLI agents—surfacing verified quotes, missing information, and reproducible rankings.
               </p>
             </div>
 

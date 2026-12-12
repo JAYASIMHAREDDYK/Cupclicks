@@ -155,5 +155,4 @@ export function getAgentMetadata(rawId) {
 
 export const ALLOWED_RESUME_EXTENSIONS = ['.pdf', '.docx', '.txt'];
 export const MAX_RESUME_FILE_BYTES = 10 * 1024 * 1024; // 10 MiB per shared/api-contract.json
-export const MIN_RECOMMENDED_RESUMES = 10;
 export const MAX_RESUMES_BATCH = 20;

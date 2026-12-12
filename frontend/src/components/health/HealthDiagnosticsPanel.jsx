@@ -196,7 +196,7 @@ export function HealthDiagnosticsPanel({
               </>
             ) : (
               <p className="text-xs text-[#1c1917]/55">
-                Upload 10–20 resumes and submit a job description in Intake & JD to monitor live progress.
+                Upload 1–20 resumes and submit a job description in Intake & JD to monitor live progress.
               </p>
             )}
           </CardContent>

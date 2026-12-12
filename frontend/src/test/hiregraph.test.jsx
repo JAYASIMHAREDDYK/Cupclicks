@@ -409,7 +409,7 @@ describe('Six-Agent workflow, leaderboard, evidence viewer, rerank, and benchmar
     expect(screen.getByText(/fastlane/i)).toBeInTheDocument();
     const cta = screen.getByRole('button', { name: /Upload Resumes & Screen/i });
     fireEvent.click(cta);
-    expect(screen.getByText(/Bulk Resume Intake/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Resume Intake$/i)).toBeInTheDocument();
   });
 
   it('switches chapters in the LandingPage story showcase', () => {

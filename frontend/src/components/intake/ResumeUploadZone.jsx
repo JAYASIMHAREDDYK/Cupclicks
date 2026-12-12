@@ -11,7 +11,6 @@ import {
   ALLOWED_RESUME_EXTENSIONS,
   MAX_RESUME_FILE_BYTES,
   MAX_RESUMES_BATCH,
-  MIN_RECOMMENDED_RESUMES,
 } from '@/api/contract';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -109,25 +108,20 @@ export function ResumeUploadZone({
     addCandidateFiles(e.dataTransfer?.files);
   };
 
-  const countWarning =
-    files.length > 0 && files.length < MIN_RECOMMENDED_RESUMES
-      ? `Recommended batch size is ${MIN_RECOMMENDED_RESUMES}–${MAX_RESUMES_BATCH} resumes (currently ${files.length}). You can still run evaluation, or add ${MIN_RECOMMENDED_RESUMES - files.length} more.`
-      : null;
-
   return (
     <Card>
       <CardHeader className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:gap-4">
         <div>
           <CardTitle className="flex items-center gap-2 text-base">
             <span className="font-mono text-xs text-[#ea580c]">01</span>
-            <span>Bulk Resume Intake</span>
+            <span>Resume Intake</span>
           </CardTitle>
           <CardDescription>
-            Drag and drop 10–20 candidate resumes in PDF, DOCX, or UTF-8 TXT (max 10 MiB each).
+            Drag and drop 1–20 candidate resumes in PDF, DOCX, or UTF-8 TXT (max 10 MiB each).
           </CardDescription>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant={files.length >= MIN_RECOMMENDED_RESUMES ? 'success' : 'secondary'}>
+          <Badge variant={files.length > 0 ? 'success' : 'secondary'}>
             {files.length} / {MAX_RESUMES_BATCH} selected
           </Badge>
           {files.length > 0 && !uploading && (
@@ -166,7 +160,7 @@ export function ResumeUploadZone({
             <UploadCloud className="h-5 w-5 text-orange-700" />
           </div>
           <p className="mt-3 text-sm font-medium text-[#1c1917]">
-            Drop resume batch here, or{' '}
+            Drop one or more resumes here, or{' '}
             <span className="font-serif italic text-orange-700 underline decoration-white/30 underline-offset-4">
               browse files
             </span>
@@ -232,16 +226,6 @@ export function ResumeUploadZone({
               <AlertDescription>
                 Identical filename and size detected in the batch. Remove duplicates before running evaluation to avoid redundant candidate records.
               </AlertDescription>
-            </div>
-          </Alert>
-        )}
-
-        {countWarning && (
-          <Alert variant="info">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>
-              <AlertTitle>Batch Size Notice</AlertTitle>
-              <AlertDescription>{countWarning}</AlertDescription>
             </div>
           </Alert>
         )}

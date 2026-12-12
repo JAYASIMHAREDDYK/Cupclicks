@@ -59,8 +59,8 @@ const AGENT_CHAPTERS = [
 const PIPELINE_CARDS = [
   {
     tab: 'intake',
-    title: 'Bulk Resume Intake',
-    duration: '10–20 files',
+    title: 'Resume Intake',
+    duration: '1–20 files',
     desc: 'Drop PDF, DOCX, and TXT batches with duplicate checks and structured JD weight overrides.',
     icon: Layers,
   },
@@ -435,7 +435,7 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
             Evidence that compounds <em className="italic text-orange-700/80">into clarity.</em>
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-sm text-[#57534e]">
-            Begin with 10–20 resumes or load our 15-candidate labelled benchmark to inspect every quote, score breakdown, and rerank movement.
+            Begin with 1–20 resumes or load our 15-candidate labelled benchmark to inspect every quote, score breakdown, and rerank movement.
           </p>
           <div className="mt-8 flex justify-center gap-3">
             <button

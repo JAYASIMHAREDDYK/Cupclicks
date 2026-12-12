@@ -4,7 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { mapDiagnosticMessage } from '@/api/errors';
 import { ResumeUploadZone } from '@/components/intake/ResumeUploadZone';
 import { JobDescriptionEditor } from '@/components/intake/JobDescriptionEditor';
-import { DEFAULT_WEIGHTS } from '@/api/contract';
+import { DEFAULT_WEIGHTS, normalizeAgentId } from '@/api/contract';
 import { MultiAgentWorkflowPanel } from '@/components/workflow/MultiAgentWorkflowPanel';
 import { LeaderboardPanel } from '@/components/leaderboard/LeaderboardPanel';
 import { CandidateDetailPanel } from '@/components/candidate/CandidateDetailPanel';
@@ -123,32 +123,50 @@ describe('Six-Agent workflow, leaderboard, evidence viewer, rerank, and benchmar
     error: null,
   };
 
-  it('visualises all six LangGraph agents and telemetry counters', () => {
+  it('visualises all twelve dynamic agents and observed execution timeline from events', () => {
     render(
       <MultiAgentWorkflowPanel
         evaluation={sampleEval}
         agentStates={{
-          resume_extraction: { status: 'completed', durationMs: 1200, retries: 1, counts: { processedCandidates: 2, totalCandidates: 2, inferenceCalls: 3, inferenceCacheHits: 0, profileCacheHits: 0, inferenceLatencyMs: 1100 } },
-          job_description: { status: 'completed', durationMs: 400, retries: 0, counts: { processedCandidates: 2, totalCandidates: 2, inferenceCalls: 1, inferenceCacheHits: 0, profileCacheHits: 0, inferenceLatencyMs: 380 } },
-          validation: { status: 'completed', durationMs: 50, retries: 0, counts: { processedCandidates: 2, totalCandidates: 2, inferenceCalls: 0, inferenceCacheHits: 0, profileCacheHits: 0, inferenceLatencyMs: 0 } },
-          skill_matching: { status: 'running', durationMs: null, retries: 0, counts: { processedCandidates: 1, totalCandidates: 2, inferenceCalls: 1, inferenceCacheHits: 1, profileCacheHits: 0, inferenceLatencyMs: 400 } },
-          ranking: { status: 'pending', durationMs: null, retries: 0, counts: { processedCandidates: 0, totalCandidates: 2, inferenceCalls: 0, inferenceCacheHits: 0, profileCacheHits: 0, inferenceLatencyMs: 0 } },
-          report: { status: 'pending', durationMs: null, retries: 0, counts: { processedCandidates: 0, totalCandidates: 2, inferenceCalls: 0, inferenceCacheHits: 0, profileCacheHits: 0, inferenceLatencyMs: 0 } },
+          supervisor: { status: 'running', durationMs: 40, retries: 0, observedOrder: 1, counts: { processedCandidates: 2, totalCandidates: 2, inferenceCalls: 0, inferenceCacheHits: 0, profileCacheHits: 0, inferenceLatencyMs: 0 } },
+          document_parsing: { status: 'completed', durationMs: 220, retries: 0, observedOrder: 2, counts: { processedCandidates: 2, totalCandidates: 2, inferenceCalls: 0, inferenceCacheHits: 0, profileCacheHits: 0, inferenceLatencyMs: 0 } },
+          resume_extraction: { status: 'completed', durationMs: 1200, retries: 1, observedOrder: 3, counts: { processedCandidates: 2, totalCandidates: 2, inferenceCalls: 3, inferenceCacheHits: 0, profileCacheHits: 0, inferenceLatencyMs: 1100 } },
+          jd_analysis: { status: 'completed', durationMs: 400, retries: 0, observedOrder: 4, counts: { processedCandidates: 2, totalCandidates: 2, inferenceCalls: 1, inferenceCacheHits: 0, profileCacheHits: 0, inferenceLatencyMs: 380 } },
+          skill_matching: { status: 'running', durationMs: null, retries: 0, observedOrder: 5, counts: { processedCandidates: 1, totalCandidates: 2, inferenceCalls: 1, inferenceCacheHits: 1, profileCacheHits: 0, inferenceLatencyMs: 400 } },
         }}
-        events={[]}
+        events={[
+          { sequence: 1, type: 'agent_started', agent: 'supervisor', candidateId: null, durationMs: null, error: null },
+          { sequence: 2, type: 'agent_completed', agent: 'document_parsing', candidateId: null, durationMs: 220, error: null },
+          { sequence: 3, type: 'agent_retry', agent: 'resume_extraction', candidateId: 'cand_01', durationMs: null, error: null },
+          { sequence: 4, type: 'agent_completed', agent: 'jd_analysis', candidateId: null, durationMs: 400, error: null },
+          { sequence: 5, type: 'agent_progress', agent: 'skill_matching', candidateId: 'cand_01', durationMs: null, error: null },
+        ]}
         streamStatus="connected"
         streamError={null}
         onSelectRankings={vi.fn()}
       />
     );
 
-    expect(screen.getAllByText('Resume Extraction Agent').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('Job Description Agent')).toBeInTheDocument();
-    expect(screen.getByText('Validation Agent')).toBeInTheDocument();
-    expect(screen.getByText('Skill Matching Agent')).toBeInTheDocument();
-    expect(screen.getByText('Ranking Agent')).toBeInTheDocument();
-    expect(screen.getByText('Report Agent')).toBeInTheDocument();
-    expect(screen.getByText(/Conditional retry → Extraction \(1 triggered\)/i)).toBeInTheDocument();
+    const expectedNames = [
+      'Document Parsing',
+      'Resume Extraction',
+      'JD Analysis',
+      'Skill Normalisation',
+      'Missing Information',
+      'Evidence Verification',
+      'Skill Matching',
+      'Experience Analysis',
+      'Ranking',
+      'Report Generation',
+      'Report Verification',
+      'Supervisor',
+    ];
+    for (const name of expectedNames) {
+      expect(screen.getAllByText(name).length).toBeGreaterThanOrEqual(1);
+    }
+    expect(screen.getByText(/5 agents observed so far/i)).toBeInTheDocument();
+    expect(normalizeAgentId('job_description')).toBe('jd_analysis');
+    expect(normalizeAgentId('skill_normalization')).toBe('skill_normalisation');
   });
 
   const sampleRankingsData = {

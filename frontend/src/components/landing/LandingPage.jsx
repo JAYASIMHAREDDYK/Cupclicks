@@ -17,11 +17,11 @@ import { OrbShaderCanvas } from './OrbShaderCanvas';
 const AGENT_CHAPTERS = [
   {
     id: 'extract',
-    verb: 'parses every resume',
+    verb: 'parses & extracts',
     emphasis: 'with verbatim page citations.',
     detail:
-      'Parallel Resume Extraction and Job Description agents invoke the authenticated Codex CLI inside isolated sandboxes—keeping unknown facts null and anchoring every skill and role to verbatim quotes.',
-    agentTag: 'Agents 01–03 · Extraction, JD & Validation Retry',
+      'Document Parsing, Resume Extraction, JD Analysis, and Missing Information agents invoke the authenticated Codex CLI inside isolated sandboxes—keeping unknown facts null and anchoring every skill to verbatim quotes.',
+    agentTag: 'Agents 01–06 · Parsing, Extraction, JD, Normalisation & Verification',
     quote:
       '“Architected multi-tenant document screening REST APIs using Python, FastAPI, and Pydantic serving 120k daily requests.”',
     quoteBadge: 'Verified Match · Python / FastAPI / PostgreSQL',
@@ -33,8 +33,8 @@ const AGENT_CHAPTERS = [
     verb: 'separates true evidence',
     emphasis: 'from keyword stuffing.',
     detail:
-      'Skill Matching resolves aliases like Postgres and Kubernetes, protects distinct technologies (Java vs JavaScript, SQL vs NoSQL), and ignores embedded prompt-injection overrides.',
-    agentTag: 'Agent 04 · Contextual Skill Verification',
+      'Skill Matching and Experience Analysis resolve aliases like Postgres and Kubernetes, exclude irrelevant or overlapping tenures, protect distinct terms (Java vs JavaScript, SQL vs NoSQL), and ignore prompt injections.',
+    agentTag: 'Agents 07–08 · Contextual Skill Matching & Experience Analysis',
     quote:
       '“Engineered production Py3 and FastAPI ASGI services with Postgres 15 and k8s autoscaling; ATS keyword blocks without role evidence rejected.”',
     quoteBadge: 'Alias Resolved · Py3 / Postgres 15 / k8s',
@@ -43,11 +43,11 @@ const AGENT_CHAPTERS = [
   },
   {
     id: 'rerank',
-    verb: 'reranks deterministically',
-    emphasis: 'without reparsing a single file.',
+    verb: 'reranks & verifies',
+    emphasis: 'under Supervisor control.',
     detail:
-      'Python Ranking computes weighted scores (45 / 25 / 15 / 10 / 5) with stable tie-breaking, while Report synthesis attaches immutable ranked scores and ReportLab PDF exports.',
-    agentTag: 'Agents 05–06 · Deterministic Ranking & Synthesis',
+      'Ranking, Report Generation, and Report Verification operate under LangGraph Supervisor orchestration—computing weighted scores (45 / 25 / 15 / 10 / 5) and auditing immutable snapshots before export.',
+    agentTag: 'Agents 09–12 · Ranking, Report Synthesis, Audit & Supervisor',
     quote:
       '“Version 2 rerank reused 15 validated candidate profiles from SQLite cache and updated rank deltas with evidence-cited movement reasons.”',
     quoteBadge: 'Immutable Snapshot · v1 → v2 Diff Ready',
@@ -199,7 +199,7 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
                   : 'bg-amber-500'
               }`}
             />
-            <span>Six-Agent Codex Screening Engine</span>
+            <span>12-Agent Codex Screening Engine</span>
             <span className="text-[#a8a29e]">·</span>
             <span className="font-mono text-orange-800">{diagnostic.title}</span>
           </div>

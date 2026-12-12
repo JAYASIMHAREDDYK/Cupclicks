@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { WORKFLOW_AGENTS } from '@/api/contract';
+import { getAgentMetadata } from '@/api/contract';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -50,9 +50,9 @@ export function BenchmarkPanel({
       : 'Not Evaluated';
 
   const latencyData = (metrics?.agents || []).map((a) => {
-    const meta = WORKFLOW_AGENTS.find((w) => w.id === a.agent);
+    const meta = getAgentMetadata(a.agent);
     return {
-      agent: meta ? meta.name.replace(' Agent', '') : a.agent,
+      agent: meta.name,
       durationMs: a.durationMs ?? 0,
       inferenceLatencyMs: a.counts?.inferenceLatencyMs ?? 0,
     };

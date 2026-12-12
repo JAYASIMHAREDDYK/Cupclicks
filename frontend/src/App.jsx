@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiClient } from '@/api/client';
-import { DEFAULT_WEIGHTS, WORKFLOW_AGENTS } from '@/api/contract';
+import { DEFAULT_WEIGHTS, normalizeAgentId, WORKFLOW_AGENTS } from '@/api/contract';
 import { mapDiagnosticMessage } from '@/api/errors';
 import { subscribeEvaluationStream } from '@/api/sse';
 import { HealthDiagnosticsPanel } from '@/components/health/HealthDiagnosticsPanel';
@@ -64,6 +64,8 @@ function createInitialAgentStates() {
       status: 'pending',
       durationMs: null,
       retries: 0,
+      observedOrder: null,
+      lastEventType: null,
       error: null,
       counts: {
         processedCandidates: 0,
@@ -216,6 +218,25 @@ export default function App() {
 
       const metricsRes = await apiClient.getMetrics(evalId, { version });
       setMetricsByVersion((prev) => ({ ...prev, [version]: metricsRes }));
+
+      if (Array.isArray(metricsRes?.agents)) {
+        setAgentStates((prev) => {
+          const next = { ...prev };
+          metricsRes.agents.forEach((row, idx) => {
+            const cid = normalizeAgentId(row.agent);
+            if (!cid) return;
+            const existing = next[cid] || {};
+            next[cid] = {
+              ...existing,
+              status: row.status || existing.status || 'pending',
+              durationMs: row.durationMs ?? existing.durationMs ?? null,
+              observedOrder: existing.observedOrder ?? (row.status !== 'pending' ? idx + 1 : null),
+              counts: row.counts || existing.counts,
+            };
+          });
+          return next;
+        });
+      }
     } catch (err) {
       setStreamError(err.message);
     }
@@ -237,23 +258,47 @@ export default function App() {
           setEvents((prev) => [...prev, evt]);
 
           if (evt.agent) {
-            setAgentStates((prev) => {
-              const current = prev[evt.agent] || {};
-              let nextStatus = current.status || 'pending';
-              if (evt.type === 'agent_started' || evt.type === 'agent_progress') nextStatus = 'running';
-              if (evt.type === 'agent_completed' || evt.type === 'agent_cache_hit') nextStatus = 'completed';
-              if (evt.type === 'agent_failed') nextStatus = 'failed';
-              return {
-                ...prev,
-                [evt.agent]: {
-                  status: nextStatus,
-                  durationMs: evt.durationMs ?? current.durationMs,
-                  retries: evt.type === 'agent_retry' ? (current.retries || 0) + 1 : current.retries || 0,
-                  error: evt.error || current.error,
-                  counts: evt.counts || current.counts,
-                },
-              };
-            });
+            const agentId = normalizeAgentId(evt.agent);
+            if (agentId) {
+              setAgentStates((prev) => {
+                const current = prev[agentId] || {
+                  status: 'pending',
+                  durationMs: null,
+                  retries: 0,
+                  observedOrder: null,
+                  lastEventType: null,
+                  error: null,
+                  counts: {
+                    processedCandidates: 0,
+                    totalCandidates: 0,
+                    inferenceCalls: 0,
+                    inferenceCacheHits: 0,
+                    profileCacheHits: 0,
+                    inferenceLatencyMs: 0,
+                  },
+                };
+                let nextStatus = current.status || 'pending';
+                if (evt.type === 'agent_started' || evt.type === 'agent_progress') nextStatus = 'running';
+                if (evt.type === 'agent_completed' || evt.type === 'agent_cache_hit') nextStatus = 'completed';
+                if (evt.type === 'agent_failed') nextStatus = 'failed';
+                const maxObserved = Object.values(prev).reduce(
+                  (m, item) => Math.max(m, item?.observedOrder || 0),
+                  0
+                );
+                return {
+                  ...prev,
+                  [agentId]: {
+                    status: nextStatus,
+                    durationMs: evt.durationMs ?? current.durationMs,
+                    retries: evt.type === 'agent_retry' ? (current.retries || 0) + 1 : current.retries || 0,
+                    observedOrder: current.observedOrder ?? maxObserved + 1,
+                    lastEventType: evt.type,
+                    error: evt.error || current.error,
+                    counts: evt.counts || current.counts,
+                  },
+                };
+              });
+            }
           }
 
           if (evt.type === 'evaluation_completed') {
@@ -483,7 +528,7 @@ export default function App() {
                 </span>
               </h1>
               <p className="mt-2 max-w-2xl text-sm text-stone-600">
-                Upload 10–20 candidate resumes and configure job requirements to run six specialised LangGraph &amp; Codex CLI agents—surfacing verified quotes, missing information, and reproducible rankings.
+                Upload 10–20 candidate resumes and configure job requirements to run 12 specialised LangGraph &amp; Codex CLI agents—surfacing verified quotes, missing information, and reproducible rankings.
               </p>
             </div>
 

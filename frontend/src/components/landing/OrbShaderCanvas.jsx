@@ -217,7 +217,7 @@ export function OrbShaderCanvas({
   panY = 0,
   zoom = 1,
   glow = 1,
-  accentHex = [0.76, 0.71, 0.99],
+  accentHex = [0.22, 0.74, 0.98],
 }) {
   const hostRef = useRef(null);
   const [fallback, setFallback] = useState(false);
@@ -428,7 +428,7 @@ export function OrbShaderCanvas({
       gl.uniform1f(locs.uRotationSpeed, 0.025);
       gl.uniform1f(locs.uBreathAmp, 0.09);
       gl.uniform1f(locs.uBreathSpeed, 1.45);
-      gl.uniform3f(locs.uColor, 0.96, 0.95, 0.93);
+      gl.uniform3f(locs.uColor, 0.86, 0.94, 1.0);
       gl.uniform3f(locs.uColorAccent, accentHex[0], accentHex[1], accentHex[2]);
       gl.uniform1f(locs.uOpacity, 0.88 * curGlow);
       gl.uniform1f(locs.uNear, near);
@@ -478,10 +478,10 @@ export function OrbShaderCanvas({
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
         >
           <div
-            className="h-[420px] w-[420px] rounded-full opacity-55 blur-3xl"
+            className="h-[420px] w-[420px] rounded-full opacity-60 blur-3xl"
             style={{
               background:
-                'radial-gradient(circle, rgba(245,243,239,0.55) 0%, rgba(196,181,253,0.22) 38%, rgba(8,8,10,0) 72%)',
+                'radial-gradient(circle, rgba(125,211,252,0.5) 0%, rgba(129,140,248,0.28) 42%, rgba(5,8,17,0) 72%)',
             }}
           />
         </div>

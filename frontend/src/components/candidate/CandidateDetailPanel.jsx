@@ -31,10 +31,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn, formatMonthsAsYears } from '@/lib/utils';
 
 const DARK_TOOLTIP_STYLE = {
-  backgroundColor: '#121319',
+  backgroundColor: '#0a1020',
   border: '1px solid rgba(255,255,255,0.16)',
   borderRadius: '12px',
-  color: '#f5f3ef',
+  color: '#f1f5fb',
   fontSize: '12px',
 };
 
@@ -117,10 +117,10 @@ export function CandidateDetailPanel({
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-20 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.04]">
-            <FileText className="h-6 w-6 text-[#f5f3ef]/50" />
+            <FileText className="h-6 w-6 text-[#f1f5fb]/50" />
           </div>
-          <h2 className="mt-4 font-serif text-2xl italic text-[#f5f3ef]">Select a Candidate</h2>
-          <p className="mt-2 max-w-md text-xs text-[#f5f3ef]/60">
+          <h2 className="mt-4 font-serif text-2xl italic text-[#f1f5fb]">Select a Candidate</h2>
+          <p className="mt-2 max-w-md text-xs text-[#f1f5fb]/60">
             Choose a candidate from the Leaderboard to inspect structured extraction, verified evidence quotes, missing information, and evaluation reports.
           </p>
         </CardContent>
@@ -136,19 +136,19 @@ export function CandidateDetailPanel({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#e6bc73]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#38bdf8]">
               Candidate Dossier
             </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#f5f3ef]">
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#f1f5fb]">
               {profile?.name || selectedCandidateId}
             </h1>
-            <p className="mt-0.5 text-xs text-[#f5f3ef]/60">
-              Candidate ID: <span className="font-mono text-[#f5f3ef]">{selectedCandidateId}</span>
+            <p className="mt-0.5 text-xs text-[#f1f5fb]/60">
+              Candidate ID: <span className="font-mono text-[#f1f5fb]">{selectedCandidateId}</span>
               {rankingEntry && (
                 <>
                   {' '}
-                  · Rank <span className="font-mono font-semibold text-[#f3f0e8]">#{rankingEntry.rank}</span> · Score{' '}
-                  <span className="font-mono font-semibold text-[#6ee7b7]">{rankingEntry.score.toFixed(2)}</span>
+                  · Rank <span className="font-mono font-semibold text-[#bae6fd]">#{rankingEntry.rank}</span> · Score{' '}
+                  <span className="font-mono font-semibold text-[#2dd4bf]">{rankingEntry.score.toFixed(2)}</span>
                 </>
               )}
             </p>
@@ -159,7 +159,7 @@ export function CandidateDetailPanel({
               aria-label="Switch candidate"
               value={selectedCandidateId}
               onChange={(e) => onSelectCandidate(e.target.value)}
-              className="h-9 rounded-full border border-white/15 bg-[#121319] px-3.5 text-xs font-medium text-[#f5f3ef]"
+              className="h-9 rounded-full border border-white/15 bg-[#0a1020] px-3.5 text-xs font-medium text-[#f1f5fb]"
             >
               {rankedList.map((r) => (
                 <option key={r.candidateId} value={r.candidateId}>
@@ -197,7 +197,7 @@ export function CandidateDetailPanel({
       )}
 
       {loading && (
-        <div className="hg-glass rounded-2xl p-6 text-xs text-[#f5f3ef]/60">
+        <div className="hg-glass rounded-2xl p-6 text-xs text-[#f1f5fb]/60">
           Loading validated candidate profile and report...
         </div>
       )}
@@ -252,11 +252,11 @@ export function CandidateDetailPanel({
                     </CardHeader>
                     <CardContent className="space-y-1.5 text-xs">
                       {notEvidencedSkills.length === 0 ? (
-                        <p className="text-[#f5f3ef]/55">All required skills evidenced.</p>
+                        <p className="text-[#f1f5fb]/55">All required skills evidenced.</p>
                       ) : (
                         notEvidencedSkills.map((s) => (
                           <div key={s.requirementId} className="flex items-center justify-between rounded-xl border border-rose-400/20 bg-rose-500/[0.08] px-2.5 py-1.5">
-                            <span className="font-medium text-[#f5f3ef]">{s.requiredSkill}</span>
+                            <span className="font-medium text-[#f1f5fb]">{s.requiredSkill}</span>
                             <Badge variant="outline" className="text-[10px]">{s.priority}</Badge>
                           </div>
                         ))
@@ -271,7 +271,7 @@ export function CandidateDetailPanel({
                       <CardTitle className="text-sm">Score Breakdown vs Max Weight</CardTitle>
                       <CardDescription>
                         Relevant Experience Credited:{' '}
-                        <span className="font-semibold text-[#f5f3ef]">
+                        <span className="font-semibold text-[#f1f5fb]">
                           {formatMonthsAsYears(rankingEntry?.matches?.relevantExperienceMonths ?? null)}
                         </span>
                       </CardDescription>
@@ -280,12 +280,12 @@ export function CandidateDetailPanel({
                       <div className="h-56 w-full">
                         <ResponsiveContainer width="100%" height="100%">
                           <BarChart data={breakdownChartData}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(245,243,239,0.08)" />
-                            <XAxis dataKey="category" tick={{ fontSize: 11, fill: 'rgba(245,243,239,0.65)' }} />
-                            <YAxis tick={{ fontSize: 11, fill: 'rgba(245,243,239,0.65)' }} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(226,235,248,0.08)" />
+                            <XAxis dataKey="category" tick={{ fontSize: 11, fill: 'rgba(226,235,248,0.65)' }} />
+                            <YAxis tick={{ fontSize: 11, fill: 'rgba(226,235,248,0.65)' }} />
                             <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
-                            <Bar dataKey="points" name="Earned Points" fill="#6ee7b7" radius={[4, 4, 0, 0]} />
-                            <Bar dataKey="weight" name="Effective Weight" fill="rgba(245,243,239,0.22)" radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="points" name="Earned Points" fill="#2dd4bf" radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="weight" name="Effective Weight" fill="rgba(226,235,248,0.22)" radius={[4, 4, 0, 0]} />
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -304,18 +304,18 @@ export function CandidateDetailPanel({
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {profile.employment.length === 0 ? (
-                      <p className="text-xs text-[#f5f3ef]/55">No employment records extracted.</p>
+                      <p className="text-xs text-[#f1f5fb]/55">No employment records extracted.</p>
                     ) : (
                       profile.employment.map((emp) => {
                         const assessment = employmentRelevanceMap.get(emp.id);
                         return (
-                          <div key={emp.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs">
+                          <div key={emp.id} className="rounded-xl border border-sky-200/12 bg-white/[0.02] p-3 text-xs">
                             <div className="flex flex-wrap items-start justify-between gap-2">
                               <div>
-                                <div className="font-semibold text-[#f5f3ef]">
+                                <div className="font-semibold text-[#f1f5fb]">
                                   {emp.role ?? <UnknownNull />} — {emp.employer ?? <UnknownNull />}
                                 </div>
-                                <div className="mt-0.5 font-mono text-[11px] text-[#f5f3ef]/55">
+                                <div className="mt-0.5 font-mono text-[11px] text-[#f1f5fb]/55">
                                   {emp.startDate ?? 'Unknown start'} →{' '}
                                   {emp.ongoing ? 'Present' : emp.endDate ?? 'Unknown end'} ·{' '}
                                   {emp.durationMonths !== null ? `${emp.durationMonths} mo` : 'Duration unknown (null)'}
@@ -337,7 +337,7 @@ export function CandidateDetailPanel({
                               )}
                             </div>
                             {emp.description && (
-                              <p className="mt-2 text-[#f5f3ef]/75">{emp.description}</p>
+                              <p className="mt-2 text-[#f1f5fb]/75">{emp.description}</p>
                             )}
                             <EvidenceButtons ids={emp.evidenceIds} onSelect={setHighlightedEvidenceId} />
                           </div>
@@ -357,12 +357,12 @@ export function CandidateDetailPanel({
                     </CardHeader>
                     <CardContent className="space-y-3 text-xs">
                       {profile.projects.length === 0 ? (
-                        <p className="text-[#f5f3ef]/55">None extracted.</p>
+                        <p className="text-[#f1f5fb]/55">None extracted.</p>
                       ) : (
                         profile.projects.map((p) => (
-                          <div key={p.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
-                            <div className="font-semibold text-[#f5f3ef]">{p.name ?? <UnknownNull />}</div>
-                            {p.description && <p className="mt-1 text-[#f5f3ef]/70">{p.description}</p>}
+                          <div key={p.id} className="rounded-xl border border-sky-200/12 bg-white/[0.02] p-2.5">
+                            <div className="font-semibold text-[#f1f5fb]">{p.name ?? <UnknownNull />}</div>
+                            {p.description && <p className="mt-1 text-[#f1f5fb]/70">{p.description}</p>}
                             <EvidenceButtons ids={p.evidenceIds} onSelect={setHighlightedEvidenceId} />
                           </div>
                         ))
@@ -379,21 +379,21 @@ export function CandidateDetailPanel({
                     </CardHeader>
                     <CardContent className="space-y-3 text-xs">
                       {profile.education.map((ed, i) => (
-                        <div key={i} className="rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
-                          <div className="font-semibold text-[#f5f3ef]">
+                        <div key={i} className="rounded-xl border border-sky-200/12 bg-white/[0.02] p-2.5">
+                          <div className="font-semibold text-[#f1f5fb]">
                             {ed.qualification ?? <UnknownNull />} {ed.fieldOfStudy ? `in ${ed.fieldOfStudy}` : ''}
                           </div>
-                          <div className="text-[#f5f3ef]/55">{ed.institution ?? <UnknownNull />}</div>
+                          <div className="text-[#f1f5fb]/55">{ed.institution ?? <UnknownNull />}</div>
                           <EvidenceButtons ids={ed.evidenceIds} onSelect={setHighlightedEvidenceId} />
                         </div>
                       ))}
                       {profile.certifications.map((cert, i) => (
-                        <div key={i} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] p-2">
-                          <span className="flex items-center gap-1.5 font-medium text-[#f5f3ef]">
-                            <Award className="h-3.5 w-3.5 text-[#e6bc73]" />
+                        <div key={i} className="flex items-center justify-between rounded-xl border border-sky-200/12 bg-white/[0.03] p-2">
+                          <span className="flex items-center gap-1.5 font-medium text-[#f1f5fb]">
+                            <Award className="h-3.5 w-3.5 text-[#38bdf8]" />
                             {cert.name}
                           </span>
-                          <span className="text-[#f5f3ef]/55">{cert.issuer ?? 'Issuer null'}</span>
+                          <span className="text-[#f1f5fb]/55">{cert.issuer ?? 'Issuer null'}</span>
                         </div>
                       ))}
                     </CardContent>
@@ -452,7 +452,7 @@ export function CandidateDetailPanel({
               <TabsContent value="report" className="space-y-4">
                 {!report ? (
                   <Card>
-                    <CardContent className="py-8 text-center text-xs text-[#f5f3ef]/55">
+                    <CardContent className="py-8 text-center text-xs text-[#f1f5fb]/55">
                       Report not available yet for this evaluation version.
                     </CardContent>
                   </Card>
@@ -483,11 +483,11 @@ export function CandidateDetailPanel({
                       )}
 
                       <div>
-                        <h4 className="mb-2 font-semibold text-[#f5f3ef]">Verified Strengths</h4>
+                        <h4 className="mb-2 font-semibold text-[#f1f5fb]">Verified Strengths</h4>
                         <div className="space-y-2">
                           {report.strengths.map((s, idx) => (
                             <div key={idx} className="rounded-xl border border-emerald-400/25 bg-emerald-400/[0.06] p-3">
-                              <p className="text-[#f5f3ef]/90">{s.summary}</p>
+                              <p className="text-[#f1f5fb]/90">{s.summary}</p>
                               <EvidenceButtons ids={s.evidenceIds} onSelect={setHighlightedEvidenceId} />
                             </div>
                           ))}
@@ -495,11 +495,11 @@ export function CandidateDetailPanel({
                       </div>
 
                       <div>
-                        <h4 className="mb-2 font-semibold text-[#f5f3ef]">Review Recommendations</h4>
+                        <h4 className="mb-2 font-semibold text-[#f1f5fb]">Review Recommendations</h4>
                         <div className="space-y-2">
                           {report.recommendations.map((rec, idx) => (
-                            <div key={idx} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                              <p className="text-[#f5f3ef]/90">{rec.summary}</p>
+                            <div key={idx} className="rounded-xl border border-sky-200/12 bg-white/[0.03] p-3">
+                              <p className="text-[#f1f5fb]/90">{rec.summary}</p>
                               <EvidenceButtons ids={rec.evidenceIds} onSelect={setHighlightedEvidenceId} />
                             </div>
                           ))}
@@ -516,7 +516,7 @@ export function CandidateDetailPanel({
             <Card className="sticky top-24">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-sm">
-                  <Quote className="h-4 w-4 text-[#e6bc73]" />
+                  <Quote className="h-4 w-4 text-[#38bdf8]" />
                   Evidence & Resume Excerpt Viewer
                 </CardTitle>
                 <CardDescription>
@@ -525,7 +525,7 @@ export function CandidateDetailPanel({
               </CardHeader>
               <CardContent className="max-h-[640px] space-y-2.5 overflow-y-auto">
                 {Array.from(evidenceMap.values()).length === 0 ? (
-                  <p className="text-xs text-[#f5f3ef]/55">No evidence excerpts available.</p>
+                  <p className="text-xs text-[#f1f5fb]/55">No evidence excerpts available.</p>
                 ) : (
                   Array.from(evidenceMap.values()).map((ev) => {
                     const active = highlightedEvidenceId === ev.id;
@@ -535,19 +535,19 @@ export function CandidateDetailPanel({
                         className={cn(
                           'rounded-xl border p-3 text-xs transition-all',
                           active
-                            ? 'border-[#f3f0e8] bg-[#f3f0e8]/[0.09] ring-1 ring-[#f3f0e8]/50'
-                            : 'border-white/10 bg-white/[0.02] hover:border-white/20'
+                            ? 'border-[#bae6fd] bg-[#bae6fd]/[0.09] ring-1 ring-[#bae6fd]/50'
+                            : 'border-sky-200/12 bg-white/[0.02] hover:border-white/20'
                         )}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] font-semibold text-[#e6bc73]">
+                          <span className="font-mono text-[11px] font-semibold text-[#38bdf8]">
                             {ev.id}
                           </span>
                           <Badge variant="outline" className="font-mono text-[10px]">
                             {ev.page !== null ? `Page ${ev.page}` : 'DOCX/TXT (no page)'}
                           </Badge>
                         </div>
-                        <blockquote className="mt-2 border-l-2 border-[#f3f0e8]/30 pl-2.5 italic leading-relaxed text-[#f5f3ef]/85">
+                        <blockquote className="mt-2 border-l-2 border-[#bae6fd]/30 pl-2.5 italic leading-relaxed text-[#f1f5fb]/85">
                           “{ev.quote}”
                         </blockquote>
                       </div>
@@ -565,7 +565,7 @@ export function CandidateDetailPanel({
 
 function UnknownNull() {
   return (
-    <span className="rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] text-[#f5f3ef]/55">
+    <span className="rounded-full border border-sky-200/12 bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] text-[#f1f5fb]/55">
       Unknown (null)
     </span>
   );
@@ -593,26 +593,26 @@ function SkillBucketCard({ title, icon: Icon, variant, items, emptyText, onSelec
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-1.5 text-xs font-semibold text-[#f5f3ef]">
+        <CardTitle className="flex items-center gap-1.5 text-xs font-semibold text-[#f1f5fb]">
           <Icon className={`h-3.5 w-3.5 ${variant === 'success' ? 'text-emerald-300' : 'text-amber-200'}`} />
           {title} ({items.length})
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2 text-xs">
         {items.length === 0 ? (
-          <p className="text-[#f5f3ef]/55">{emptyText}</p>
+          <p className="text-[#f1f5fb]/55">{emptyText}</p>
         ) : (
           items.map((item) => (
-            <div key={item.requirementId} className="rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
+            <div key={item.requirementId} className="rounded-xl border border-sky-200/12 bg-white/[0.02] p-2.5">
               <div className="flex items-center justify-between gap-1">
-                <span className="font-semibold text-[#f5f3ef]">{item.requiredSkill}</span>
+                <span className="font-semibold text-[#f1f5fb]">{item.requiredSkill}</span>
                 <Badge variant={variant} className="text-[10px]">
                   {item.matchType}
                 </Badge>
               </div>
               {item.candidateSkill && (
-                <div className="mt-1 text-[11px] text-[#f5f3ef]/65">
-                  Matched as: <span className="font-medium text-[#f5f3ef]">{item.candidateSkill}</span>
+                <div className="mt-1 text-[11px] text-[#f1f5fb]/65">
+                  Matched as: <span className="font-medium text-[#f1f5fb]">{item.candidateSkill}</span>
                 </div>
               )}
               <EvidenceButtons ids={item.evidenceIds} onSelect={onSelectEvidence} />

@@ -4,39 +4,42 @@
 
 @layer base {
   :root {
-    --hg-ground: #08080a;
-    --hg-ink: #f5f3ef;
-    --hg-dim: rgba(245, 243, 239, 0.62);
-    --hg-faint: rgba(245, 243, 239, 0.38);
-    --hg-line: rgba(245, 243, 239, 0.11);
-    --hg-line-strong: rgba(245, 243, 239, 0.22);
-    --hg-paper: #f3f0e8;
-    --hg-paper-ink: #17161a;
-    --hg-signal: #e6bc73;
-    --hg-danger: #f3909b;
-    --hg-glass-bg: rgba(16, 17, 22, 0.78);
-    --hg-glass-wash: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.015));
-    --hg-glass-border: rgba(255, 255, 255, 0.11);
-    --hg-glass-edge: rgba(255, 255, 255, 0.22);
-    --hg-glass-shadow: 0 22px 60px -22px rgba(0, 0, 0, 0.92), 0 6px 18px -10px rgba(0, 0, 0, 0.6);
+    --hg-ground: #050811;
+    --hg-surface: #0a1020;
+    --hg-ink: #f1f5fb;
+    --hg-dim: rgba(226, 235, 248, 0.66);
+    --hg-faint: rgba(203, 217, 238, 0.42);
+    --hg-line: rgba(148, 179, 224, 0.14);
+    --hg-line-strong: rgba(148, 194, 248, 0.28);
+    --hg-paper: #e0f2fe;
+    --hg-paper-ink: #041322;
+    --hg-accent: #38bdf8;
+    --hg-accent-2: #818cf8;
+    --hg-signal: #38bdf8;
+    --hg-danger: #fb7185;
+    --hg-glass-bg: rgba(10, 16, 32, 0.72);
+    --hg-glass-wash: linear-gradient(180deg, rgba(125, 211, 252, 0.085), rgba(99, 102, 241, 0.02));
+    --hg-glass-border: rgba(148, 184, 230, 0.16);
+    --hg-glass-edge: rgba(186, 230, 253, 0.28);
+    --hg-glass-shadow: 0 24px 64px -22px rgba(2, 6, 18, 0.94), 0 6px 20px -10px rgba(14, 165, 233, 0.12);
 
-    --background: 240 11% 3%;
-    --foreground: 40 23% 95%;
-    --card: 230 14% 8%;
-    --card-foreground: 40 23% 95%;
-    --primary: 43 33% 93%;
-    --primary-foreground: 255 8% 9%;
-    --secondary: 232 12% 14%;
-    --secondary-foreground: 40 23% 95%;
-    --muted: 232 12% 14%;
-    --muted-foreground: 40 12% 62%;
-    --accent: 232 12% 16%;
-    --accent-foreground: 40 23% 95%;
-    --destructive: 351 78% 66%;
-    --destructive-foreground: 40 23% 95%;
-    --border: 40 15% 22%;
-    --input: 40 15% 22%;
-    --ring: 43 33% 85%;
+    --background: 224 55% 4%;
+    --foreground: 218 55% 96%;
+    --card: 222 48% 8%;
+    --card-foreground: 218 55% 96%;
+    --primary: 199 95% 74%;
+    --primary-foreground: 210 78% 8%;
+    --secondary: 222 36% 14%;
+    --secondary-foreground: 218 55% 96%;
+    --muted: 222 36% 14%;
+    --muted-foreground: 216 26% 64%;
+    --accent: 222 36% 17%;
+    --accent-foreground: 218 55% 96%;
+    --destructive: 351 89% 68%;
+    --destructive-foreground: 218 55% 96%;
+    --border: 218 35% 22%;
+    --input: 218 35% 22%;
+    --ring: 199 92% 62%;
     --radius: 0.875rem;
   }
 
@@ -48,8 +51,9 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     background-color: var(--hg-ground);
     background-image:
-      radial-gradient(65% 42% at 50% -5%, rgba(243, 240, 232, 0.07), transparent 72%),
-      radial-gradient(40% 30% at 85% 15%, rgba(167, 139, 250, 0.05), transparent 70%);
+      radial-gradient(65% 45% at 50% -6%, rgba(56, 189, 248, 0.13), transparent 72%),
+      radial-gradient(45% 35% at 88% 12%, rgba(129, 140, 248, 0.11), transparent 70%),
+      radial-gradient(35% 30% at 12% 75%, rgba(45, 212, 191, 0.06), transparent 70%);
     background-attachment: fixed;
     color: var(--hg-ink);
   }
@@ -60,38 +64,35 @@
   border: 1px solid var(--hg-glass-border);
   border-top-color: var(--hg-glass-edge);
   box-shadow: var(--hg-glass-shadow);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-}
-
-.hg-glass-subtle {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)), rgba(18, 19, 25, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-top-color: rgba(255, 255, 255, 0.17);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
 }
 
 .hg-paper-pill {
-  background-color: var(--hg-paper);
-  color: var(--hg-paper-ink);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 10px 30px -10px rgba(243, 240, 232, 0.35);
+  background: linear-gradient(135deg, #f0f9ff 0%, #bae6fd 52%, #7dd3fc 100%);
+  color: #041322;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 10px 30px -10px rgba(56, 189, 248, 0.48);
 }
 
 .hg-paper-pill:hover {
-  background-color: #ffffff;
+  background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 55%, #bae6fd 100%);
 }
 
-/* Crisp dark scrollbars */
+/* Crisp sapphire-slate scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(245, 243, 239, 0.18);
+  background: rgba(148, 184, 230, 0.22);
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(245, 243, 239, 0.32);
+  background: rgba(125, 211, 252, 0.42);
 }

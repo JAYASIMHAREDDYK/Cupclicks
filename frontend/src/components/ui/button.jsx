@@ -4,16 +4,16 @@ import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3f0e8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080a] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050811] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45',
   {
     variants: {
       variant: {
         default: 'hg-paper-pill font-semibold',
-        destructive: 'border border-rose-400/30 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25',
-        outline: 'border border-white/15 bg-white/[0.04] text-[#f5f3ef] hover:border-white/25 hover:bg-white/[0.09]',
-        secondary: 'border border-white/10 bg-white/[0.07] text-[#f5f3ef] hover:bg-white/[0.12]',
-        ghost: 'text-[#f5f3ef]/75 hover:bg-white/[0.07] hover:text-[#f5f3ef]',
-        link: 'text-[#f3f0e8] underline-offset-4 hover:underline',
+        destructive: 'border border-rose-400/35 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25',
+        outline: 'border border-sky-200/15 bg-sky-300/[0.05] text-[#f1f5fb] hover:border-sky-300/35 hover:bg-sky-300/[0.11]',
+        secondary: 'border border-indigo-200/15 bg-indigo-400/[0.09] text-[#f1f5fb] hover:bg-indigo-400/[0.16]',
+        ghost: 'text-[#e2ebf8]/75 hover:bg-sky-300/[0.08] hover:text-[#f1f5fb]',
+        link: 'text-sky-300 underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-9 px-4 py-2 text-xs',

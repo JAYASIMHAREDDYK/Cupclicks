@@ -7,11 +7,11 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: 'border-white/12 bg-white/[0.04] text-[#f5f3ef]',
-        info: 'border-sky-300/25 bg-sky-400/10 text-sky-100',
-        success: 'border-emerald-400/25 bg-emerald-400/10 text-emerald-100',
-        warning: 'border-amber-300/25 bg-amber-300/10 text-amber-100',
-        destructive: 'border-rose-400/30 bg-rose-500/12 text-rose-100',
+        default: 'border-sky-200/15 bg-sky-300/[0.05] text-[#f1f5fb]',
+        info: 'border-sky-300/30 bg-sky-400/12 text-sky-100',
+        success: 'border-teal-300/30 bg-teal-400/12 text-teal-100',
+        warning: 'border-amber-300/30 bg-amber-400/12 text-amber-100',
+        destructive: 'border-rose-400/35 bg-rose-500/14 text-rose-100',
       },
     },
     defaultVariants: {

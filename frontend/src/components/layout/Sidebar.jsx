@@ -45,10 +45,10 @@ export function Sidebar({
             type="button"
             onClick={() => onSelectTab(item.id)}
             className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3f0e8]',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300',
               active
                 ? 'hg-paper-pill font-semibold'
-                : 'text-[#f5f3ef]/70 hover:bg-white/[0.07] hover:text-[#f5f3ef]'
+                : 'text-[#cbd9ee]/75 hover:bg-sky-300/[0.08] hover:text-[#f1f5fb]'
             )}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -58,20 +58,20 @@ export function Sidebar({
               <span
                 className={cn(
                   'rounded-full px-1.5 py-0.2 font-mono text-[10px]',
-                  active ? 'bg-[#17161a]/15 text-[#17161a]' : 'bg-white/10 text-[#f5f3ef]'
+                  active ? 'bg-[#041322]/15 text-[#041322]' : 'bg-sky-400/15 text-sky-200'
                 )}
               >
                 {candidateCount}
               </span>
             )}
             {item.id === 'workflow' && workflowStatus === 'running' && (
-              <Activity className="h-3 w-3 animate-pulse text-emerald-400" />
+              <Activity className="h-3 w-3 animate-pulse text-teal-300" />
             )}
             {item.id === 'leaderboard' && evaluationVersion && (
               <span
                 className={cn(
                   'rounded-full px-1.5 py-0.2 font-mono text-[10px]',
-                  active ? 'bg-[#17161a]/15 text-[#17161a]' : 'bg-white/10 text-sky-300'
+                  active ? 'bg-[#041322]/15 text-[#041322]' : 'bg-sky-400/15 text-sky-300'
                 )}
               >
                 v{evaluationVersion}

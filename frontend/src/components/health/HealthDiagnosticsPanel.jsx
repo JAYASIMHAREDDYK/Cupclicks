@@ -33,13 +33,13 @@ export function HealthDiagnosticsPanel({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#e6bc73]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#38bdf8]">
             Runtime Diagnostics
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#f5f3ef]">
-            Codex CLI & <span className="font-serif italic font-normal text-[#f3f0e8]">Inference Health</span>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#f1f5fb]">
+            Codex CLI & <span className="font-serif italic font-normal text-[#bae6fd]">Inference Health</span>
           </h1>
-          <p className="mt-1 text-xs text-[#f5f3ef]/60">
+          <p className="mt-1 text-xs text-[#f1f5fb]/60">
             Live diagnostics from <code className="font-mono">GET /api/health</code>. All Codex CLI authentication remains strictly on the backend host.
           </p>
         </div>
@@ -154,7 +154,7 @@ export function HealthDiagnosticsPanel({
               Aligned with HireGraph AI inference isolation rules
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-2 text-xs text-[#f5f3ef]/70">
+          <CardContent className="space-y-2 text-xs text-[#f1f5fb]/70">
             <p>
               • This dashboard never collects ChatGPT passwords, OpenAI API keys, or Codex session tokens.
             </p>
@@ -180,8 +180,8 @@ export function HealthDiagnosticsPanel({
             {evaluation ? (
               <>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#f5f3ef]">Status: {evaluation.status}</span>
-                  <span className="font-mono text-[#e6bc73]">
+                  <span className="font-medium text-[#f1f5fb]">Status: {evaluation.status}</span>
+                  <span className="font-mono text-[#38bdf8]">
                     {processedCount} / {totalCount} candidates ({progressPct}%)
                   </span>
                 </div>
@@ -193,7 +193,7 @@ export function HealthDiagnosticsPanel({
                 )}
               </>
             ) : (
-              <p className="text-xs text-[#f5f3ef]/55">
+              <p className="text-xs text-[#f1f5fb]/55">
                 Upload 10–20 resumes and submit a job description in Intake & JD to monitor live progress.
               </p>
             )}
@@ -209,13 +209,13 @@ function StatusCard({ icon: Icon, label, value, badgeVariant, detail }) {
     <Card>
       <CardContent className="p-4">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-[#f5f3ef]/55">{label}</span>
-          <Icon className="h-4 w-4 text-[#f5f3ef]/40" />
+          <span className="text-xs font-medium text-[#f1f5fb]/55">{label}</span>
+          <Icon className="h-4 w-4 text-[#f1f5fb]/40" />
         </div>
         <div className="mt-2 flex items-center gap-2">
           <Badge variant={badgeVariant}>{value}</Badge>
         </div>
-        <p className="mt-2 truncate text-[11px] text-[#f5f3ef]/45" title={detail}>
+        <p className="mt-2 truncate text-[11px] text-[#f1f5fb]/45" title={detail}>
           {detail}
         </p>
       </CardContent>

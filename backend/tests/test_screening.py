@@ -323,3 +323,27 @@ def test_targeted_retry_and_candidate_failure_isolation(tmp_path):
         assert app.state.provider.resume_calls == 2
         candidate = client.get(f"/api/candidates/{ids[0]}").json()["profile"]
         assert [skill["name"] for skill in candidate["skills"]] == ["Java"]
+
+
+def test_validation_preserves_named_skills_with_responsibility_context():
+    from backend.agents.validation import validate_job
+    from backend.schemas import JobRequirements
+
+    quote = "Production PostgreSQL queries and REST APIs. Kubernetes deployments, Redis caching and LangGraph or LangChain."
+    rows = [
+        {"id": f"r{index}", "source": "job_description", "text": label, "evidenceIds": ["e1"]}
+        for index, label in enumerate([
+            "PostgreSQL data modeling and querying", "REST API development",
+            "Kubernetes deployments", "Redis caching", "LLM workflow orchestration with LangGraph or LangChain",
+        ])
+    ]
+    job = JobRequirements(mandatorySkills=rows[:2], preferredSkills=rows[2:], relevantExperience=None,
+        education=[], responsibilities=[], projectExpectations=[],
+        evidence=[{"id": "e1", "source": "job_description", "page": None, "quote": quote}])
+    result = validate_job(job, quote)
+    assert [item["text"] for item in result["mandatorySkills"]] == ["PostgreSQL", "REST APIs"]
+    assert [item["text"] for item in result["preferredSkills"]] == [
+        "Kubernetes", "Redis", "LangGraph or LangChain",
+    ]
+    assert mentions("LangGraph or LangChain", "LangGraph workflows")
+    assert not mentions("LangGraph or LangChain", "LangServe runtime")

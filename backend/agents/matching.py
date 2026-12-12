@@ -36,7 +36,23 @@ ALIASES = {
     "machine learning": {"ml"},
     "natural language processing": {"nlp"},
 }
-INDEX = {normalize(alias): key for key, aliases in ALIASES.items() for alias in aliases | {key}}
+DISPLAY_SKILLS = {
+    "python": "Python", "fastapi": "FastAPI", "postgresql": "PostgreSQL",
+    "rest api": "REST APIs", "docker": "Docker", "redis": "Redis", "kubernetes": "Kubernetes",
+    "continuous integration and delivery": "CI/CD", "sentence transformers": "Sentence Transformers",
+    "langgraph": "LangGraph", "langchain": "LangChain", "react": "React", "react native": "React Native",
+    "java": "Java", "javascript": "JavaScript", "typescript": "TypeScript",
+}
+INDEX = {normalize(alias): key for key, names in ALIASES.items() for alias in names | {key}}
+INDEX.update({key: key for key in DISPLAY_SKILLS})
+SKILL_SUFFIXES = re.compile(
+    r"(?:data model(?:ing|ling)(?: and quer(?:y|ying))?|data models(?: and queries)?|"
+    r"(?:api )?development|caching|deployments?|pipelines?|framework|"
+    r"engine|containers?|containerization|asgi|\(asgi\))", re.I,
+)
+TRAINING_ONLY = re.compile(
+    r"(?:introductory|beginner|basic syntax|training only|workshop only)", re.I,
+)
 CONFLICTS = {frozenset(pair) for pair in [
     ("java", "javascript"), ("react", "react native"), ("amazon web services", "microsoft azure"),
     ("structured query language", "nosql"),
@@ -45,7 +61,34 @@ CONFLICTS = {frozenset(pair) for pair in [
 
 def canonical(skill):
     value = normalize(skill)
-    return INDEX.get(value, value)
+    if value in INDEX:
+        return INDEX[value]
+    for term in sorted(INDEX, key=len, reverse=True):
+        if value.startswith(term + " ") and SKILL_SUFFIXES.fullmatch(value[len(term):].strip()):
+            return INDEX[term]
+    return value
+
+
+def alternatives(skill):
+    return tuple(term.strip() for term in re.split(r"\s+or\s+", skill, flags=re.I) if term.strip())
+
+
+def normalize_job_skill(skill):
+    # Keep unknown capabilities as stated. Normalize a tool when it is explicit.
+    values = alternatives(skill)
+    normalized = []
+    for value in values:
+        key = canonical(value)
+        if key not in DISPLAY_SKILLS and len(values) > 1:
+            named = {INDEX[term] for term in INDEX if contains(term, value)}
+            if len(named) == 1:
+                key = named.pop()
+        normalized.append(DISPLAY_SKILLS.get(key, value))
+    return " or ".join(dict.fromkeys(normalized))
+
+
+def skill_equivalent(required, claimed):
+    return canonical(claimed) in {canonical(term) for term in alternatives(required)}
 
 
 def aliases(skill):
@@ -54,6 +97,9 @@ def aliases(skill):
 
 
 def mentions(skill, quote):
+    choices = alternatives(skill)
+    if len(choices) > 1:
+        return any(mentions(choice, quote) for choice in choices)
     query = canonical(skill)
     text = normalize(quote)
     if query == "react":
@@ -200,19 +246,23 @@ async def match(item: MatchingInput, embeddings, infer) -> MatchingResult:
     for group, priority in (("mandatorySkills", "mandatory"), ("preferredSkills", "preferred")):
         for requirement in requirements[group]:
             target = requirement["text"]
-            expected = canonical(target)
             current = dict(requirementId=requirement["id"], requiredSkill=target, priority=priority,
                            matchType="not_evidenced", candidateSkill=None, evidenceIds=[])
             found = [skill for skill in profile["skills"]
-                     if canonical(skill["name"]) == expected and mentions(target, quotes(skill["evidenceIds"]))]
+                     if skill_equivalent(target, skill["name"])
+                     and any(mentions(target, evidence[ref]) and not TRAINING_ONLY.search(evidence[ref])
+                             for ref in skill["evidenceIds"])]
             if found:
                 best = min(found, key=lambda s: (normalize(s["name"]) != normalize(target), normalize(s["name"])))
                 current.update(matchType="exact" if normalize(best["name"]) == normalize(target) else "alias",
                                candidateSkill=best["name"], evidenceIds=best["evidenceIds"])
             else:
                 refs = [key for key, quote in evidence.items() if mentions(target, quote)][:4]
-                if refs:
-                    offer("skills", requirement, refs, current, target)
+                practice_refs = [ref for ref in refs if not TRAINING_ONLY.search(evidence[ref])]
+                if practice_refs:
+                    offer("skills", requirement, practice_refs, current, target)
+                elif refs:
+                    current.update(matchType="transferable", candidateSkill=target, evidenceIds=refs)
                 else:
                     unmatched.append((requirement, current))
             skills.append(current)

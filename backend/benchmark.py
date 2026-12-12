@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 from fastapi.testclient import TestClient
 
-from backend.agents.matching import canonical
+from backend.agents.matching import alternatives, canonical
 from backend.agents.ranking import VERIFIED_SKILLS
 from backend.main import create_app
 
@@ -154,7 +154,12 @@ def measured_accuracy(client, path, snapshot, labels, document_ids):
         profile = checked(client.get(f"/api/candidates/{candidate}"), 200)["profile"] or {}
         for key, expected in label["profileFields"].items():
             field_total += 1
-            field_hits += pointer(profile, key) == expected
+            actual = pointer(profile, key)
+            if key == "/name" and isinstance(actual, str) and isinstance(expected, str):
+                normalized = lambda name: " ".join(name.casefold().split())
+                field_hits += normalized(actual) == normalized(expected)
+            else:
+                field_hits += actual == expected
         for key, expected in label.get("profileCounts", {}).items():
             observed = pointer(profile, key)
             field_total += 1
@@ -166,7 +171,8 @@ def measured_accuracy(client, path, snapshot, labels, document_ids):
             missing = {missing_label(field) for field in missing} & scope
             expected_missing = {missing_label(field) for field in expected_missing} & scope
         score_binary(missing, expected_missing, missing_counts)
-        verified = {canonical(item["requiredSkill"]) for item in row["matches"]["skills"]
+        verified = {canonical(item["candidateSkill"] if len(alternatives(item["requiredSkill"])) > 1
+                              else item["requiredSkill"]) for item in row["matches"]["skills"]
                     if item["matchType"] in VERIFIED_SKILLS} if row else set()
         expected = {canonical(item) for item in label["verifiedSkills"]}
         score_binary(verified, expected, skill_counts)

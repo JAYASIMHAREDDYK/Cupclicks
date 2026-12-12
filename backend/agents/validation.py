@@ -262,8 +262,9 @@ def validate_job(requirements, source):
         if not job_requirement_allowed(item["text"]) or not job_requirement_allowed(quote):
             return None
         if group in ("mandatorySkills", "preferredSkills"):
-            from backend.agents.matching import mentions
-            if not mentions(item["text"], quote):
+            from backend.agents.matching import alternatives, mentions, normalize_job_skill
+            item = item | {"text": normalize_job_skill(item["text"])}
+            if not all(mentions(term, quote) for term in alternatives(item["text"])):
                 return None
         if group in ("education", "responsibilities", "projectExpectations") and not contains(item["text"], quote):
             return None

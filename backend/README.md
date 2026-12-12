@@ -137,7 +137,7 @@ a temporary archive of that directory.
 python -m backend.benchmark --lahari-dataset /path/to/datasets --output /tmp/hiregraph-lahari.json
 ```
 
-For this dataset, field accuracy checks names, employment record counts and
+For this dataset, field accuracy checks names (ignoring case and whitespace), employment record counts and
 explicitly empty education entries. The missing-information comparison uses
 the labelled education and employment-date categories. Ranking correlation
 uses the center of each label's expected rank range, with ties averaged.

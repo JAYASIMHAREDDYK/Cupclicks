@@ -28,3 +28,12 @@ Aligned with the five VertechX 14.0 judging criteria:
 ## Minute 4:15 – 5:00 | Ground-Truth Benchmark Metrics (All 5 Criteria)
 1. Open **Benchmark Metrics** (`GET /api/evaluations/{id}/metrics`).
 2. Show Extraction Field Accuracy, Skill Precision/Recall/F1, Ranking Correlation, Missing Info F1, Report Correctness, Codex call counts, and cache effectiveness (strictly `Not Evaluated` when unmeasured).
+
+### Judge API access
+
+In live mode, **Judge API** opens the connected backend's interactive REST
+documentation. On the demo machine this is `http://localhost:8000/docs`.
+For a separately hosted backend, set `VITE_API_BASE_URL` to the authorized
+backend URL and configure its CORS origins for the dashboard. A localhost URL
+only works on the demo machine. Arrange restricted access before sharing a
+backend that processes resumes or uses the authenticated Codex CLI.

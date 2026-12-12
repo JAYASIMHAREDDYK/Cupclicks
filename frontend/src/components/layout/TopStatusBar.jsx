@@ -5,6 +5,7 @@ import {
   BarChart3,
   CheckCircle2,
   FileSearch,
+  ExternalLink,
   GitBranch,
   Layers,
   Loader2,
@@ -163,6 +164,18 @@ export function TopStatusBar({
                 </Button>
               )}
             </div>
+          )}
+
+          {!IS_MOCK_MODE && (
+            <a
+              href={`${API_BASE_URL}/docs`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:border-orange-300 hover:bg-orange-50"
+            >
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              Judge API
+            </a>
           )}
 
           <button

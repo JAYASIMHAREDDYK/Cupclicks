@@ -395,6 +395,40 @@ describe('Six-Agent workflow, leaderboard, evidence viewer, rerank, and benchmar
     expect(notEvaluatedLabels.length).toBeGreaterThanOrEqual(7);
   });
 
+  it('renders BenchmarkPanel cohort analytics when rankingsData is provided', () => {
+    render(
+      <BenchmarkPanel
+        evaluation={sampleEval}
+        metrics={{
+          evaluation: sampleEval,
+          durationMs: 3200,
+          counts: {
+            processedCandidates: 1,
+            totalCandidates: 1,
+            inferenceCalls: 4,
+            inferenceCacheHits: 1,
+            profileCacheHits: 2,
+            inferenceLatencyMs: 2800,
+          },
+          agents: [
+            { agent: 'resume_extraction', status: 'completed', durationMs: 1200, counts: { processedCandidates: 1, totalCandidates: 1, inferenceCalls: 2, inferenceCacheHits: 0, profileCacheHits: 2, inferenceLatencyMs: 1000 } },
+          ],
+          labelledAccuracy: null,
+        }}
+        rankingsData={sampleRankingsData}
+        candidatesById={sampleCandidates}
+        metricsLoading={false}
+        metricsError={null}
+        onRefreshMetrics={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('91.5 / 100')).toBeInTheDocument();
+    expect(screen.getByText(/Candidate Score Distribution/i)).toBeInTheDocument();
+    expect(screen.getByText(/Skill Evidence Mix/i)).toBeInTheDocument();
+    expect(screen.getByText(/50.0%/)).toBeInTheDocument();
+  });
+
   it('keeps mock mode disabled by default for live backend integration', async () => {
     const { IS_MOCK_MODE } = await import('@/api/client');
     expect(IS_MOCK_MODE).toBe(false);

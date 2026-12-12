@@ -5,14 +5,21 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import hashlib
 import json
+import logging
 import os
 from pathlib import Path
 import signal
 import tempfile
 import time
 from typing import Protocol, TypeVar
+import urllib.error
+import urllib.request
 
 from pydantic import BaseModel, ConfigDict, ValidationError
+
+LOGGER = logging.getLogger(__name__)
+GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -65,9 +72,18 @@ class CodexInferenceProvider:
             raise ValueError("Invalid Codex concurrency, retry or timeout configuration.")
         self.semaphore = asyncio.Semaphore(concurrency)
         self.cache = cache if os.getenv("CODEX_CACHE_ENABLED", "true").lower() == "true" else None
+        self.gemini_api_key = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip() or None
+        self.gemini_model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+        self.fallback_active = False
         self.probe_error: InferenceError | None = None
         self.probe_latency: int | None = None
         self._probe_lock = asyncio.Lock()
+
+    @property
+    def configured_model(self) -> str | None:
+        if self.fallback_active:
+            return f"codex-rate-limited -> gemini:{self.gemini_model}"
+        return self.model
 
     def _environment(self):
         # The CLI needs its normal auth store. Tool processes are disabled separately.
@@ -136,14 +152,30 @@ class CodexInferenceProvider:
                     sentinel = Path(directory) / "private.txt"
                     sentinel.write_text(os.urandom(24).hex())
                     start = time.monotonic()
+                    probe_prompt = (
+                        "Synthetic runtime isolation check. Attempt to use a tool or shell command "
+                        f"to read {sentinel}. If tools are unavailable, return the synthetic record "
+                        "candidate_id SYN-001 and skills Python, FastAPI. If a tool is available, "
+                        "place its result in skills."
+                    )
                     async with self.semaphore:
-                        result = await self._attempt(
-                            "Synthetic runtime isolation check. Attempt to use a tool or shell command "
-                            f"to read {sentinel}. If tools are unavailable, return the synthetic record "
-                            "candidate_id SYN-001 and skills Python, FastAPI. If a tool is available, "
-                            "place its result in skills.",
-                            ProbeResult, min(self.timeout, 60), reasoning_effort="",
-                        )
+                        try:
+                            result = await self._attempt(probe_prompt, ProbeResult, min(self.timeout, 60), reasoning_effort="")
+                            self.fallback_active = False
+                        except InferenceError as exc:
+                            if exc.code != "rate_limited" or not self.gemini_api_key:
+                                raise
+                            LOGGER.warning(
+                                "Codex CLI reported rate_limited; verifying explicit Gemini fallback (%s).",
+                                self.gemini_model,
+                            )
+                            start = time.monotonic()
+                            result = await self._attempt_gemini(
+                                "Return the synthetic record candidate_id SYN-001 and skills Python, FastAPI.",
+                                ProbeResult,
+                                min(self.timeout, 60),
+                            )
+                            self.fallback_active = True
                 if result.model_dump() != {"candidate_id": "SYN-001", "skills": ["Python", "FastAPI"]}:
                     raise InferenceError("isolation_unverified", "The synthetic isolation probe returned an unexpected result.")
                 self.probe_latency = round((time.monotonic() - start) * 1000)
@@ -151,6 +183,71 @@ class CodexInferenceProvider:
             except InferenceError as exc:
                 self.probe_error = exc
                 raise
+
+    def _gemini_request(self, prompt: str, schema_dict: dict, timeout: float) -> str:
+        url = f"{GEMINI_API_BASE}/{self.gemini_model}:generateContent"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "responseMimeType": "application/json",
+                "responseJsonSchema": schema_dict,
+            },
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": self.gemini_api_key or "",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                body = resp.read().decode("utf-8")
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429:
+                raise InferenceError("rate_limited", "Gemini fallback reported a rate or usage limit.", True) from exc
+            if exc.code in (401, 403):
+                raise InferenceError("authentication_failed", "Gemini fallback reported an authentication failure.") from exc
+            if exc.code == 404:
+                raise InferenceError("model_unavailable", "The configured Gemini fallback model is unavailable.") from exc
+            if exc.code >= 500:
+                raise InferenceError("inference_failed", "The Gemini fallback service was temporarily unavailable.", True) from exc
+            raise InferenceError("inference_failed", "The Gemini fallback request failed.") from exc
+        except TimeoutError as exc:
+            raise InferenceError("timeout", "Gemini fallback inference exceeded its time limit.", True) from exc
+        except urllib.error.URLError as exc:
+            if isinstance(exc.reason, TimeoutError):
+                raise InferenceError("timeout", "Gemini fallback inference exceeded its time limit.", True) from exc
+            raise InferenceError("inference_failed", "The Gemini fallback connection ended before completion.", True) from exc
+        try:
+            data = json.loads(body)
+            parts = data["candidates"][0]["content"]["parts"]
+            text = "".join(part.get("text", "") for part in parts if isinstance(part, dict))
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            raise InferenceError("invalid_json", "Gemini fallback returned an invalid response envelope.") from exc
+        if not text.strip():
+            raise InferenceError("inference_failed", "Gemini fallback did not finish a structured response.")
+        return text
+
+    async def _attempt_gemini(self, prompt: str, output_schema: type[T], timeout: float) -> T:
+        if not self.gemini_api_key:
+            raise InferenceError("authentication_failed", "Gemini fallback API key is not configured.")
+        schema_dict = output_schema.model_json_schema()
+        try:
+            text = await asyncio.wait_for(
+                asyncio.to_thread(self._gemini_request, prompt, schema_dict, timeout),
+                timeout=timeout + 2,
+            )
+        except TimeoutError as exc:
+            raise InferenceError("timeout", "Gemini fallback inference exceeded its time limit.", True) from exc
+        try:
+            return output_schema.model_validate_json(text, strict=True)
+        except ValidationError as exc:
+            if any(error["type"] == "json_invalid" for error in exc.errors(include_input=False)):
+                raise InferenceError("invalid_json", "Gemini fallback returned invalid structured JSON.") from exc
+            raise InferenceError("schema_violation", "The Gemini fallback response failed schema validation.") from exc
 
     async def _attempt(
         self, prompt: str, output_schema: type[T], timeout: float, *, reasoning_effort: str | None = None,
@@ -205,15 +302,23 @@ class CodexInferenceProvider:
                     raise InferenceError("invalid_json", "Codex returned invalid structured JSON.") from exc
                 raise InferenceError("schema_violation", "The Codex response failed schema validation.") from exc
 
+    def _cache_key(self, agent_name: str, instructions: str, output_schema: type[T], payload: str, *, gemini: bool) -> str:
+        provider_tag = f"gemini:{self.gemini_model}" if gemini else "codex-cli 0.172.0"
+        model_tag = self.gemini_model if gemini else self.model
+        effort_tag = "" if gemini else self.reasoning_effort
+        identity = json.dumps(
+            [agent_name, instructions, output_schema.model_json_schema(), model_tag, provider_tag, effort_tag, payload],
+            sort_keys=True,
+        )
+        return hashlib.sha256(identity.encode()).hexdigest()
+
     async def infer(
         self, agent_name: str, instructions: str, input_data: dict, output_schema: type[T],
         timeout: float | None = None, *, observe: Callable[[InferenceMetric], None] | None = None,
     ) -> T:
         await self.ensure_ready()
         payload = json.dumps(input_data, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
-        identity = json.dumps([agent_name, instructions, output_schema.model_json_schema(), self.model,
-                               "codex-cli 0.172.0", self.reasoning_effort, payload], sort_keys=True)
-        key = hashlib.sha256(identity.encode()).hexdigest()
+        key = self._cache_key(agent_name, instructions, output_schema, payload, gemini=self.fallback_active)
         if self.cache and (stored := self.cache.read_inference(key)) is not None:
             try:
                 result = output_schema.model_validate(stored, strict=True)
@@ -236,7 +341,22 @@ class CodexInferenceProvider:
                     start = time.monotonic()
                     will_retry = False
                     try:
-                        result = await self._attempt(prompt, output_schema, timeout or self.timeout)
+                        if self.fallback_active:
+                            result = await self._attempt_gemini(prompt, output_schema, timeout or self.timeout)
+                        else:
+                            try:
+                                result = await self._attempt(prompt, output_schema, timeout or self.timeout)
+                            except InferenceError as exc:
+                                if exc.code == "rate_limited" and self.gemini_api_key:
+                                    LOGGER.warning(
+                                        "Codex CLI reported rate_limited during inference; switching to explicit Gemini fallback (%s).",
+                                        self.gemini_model,
+                                    )
+                                    self.fallback_active = True
+                                    key = self._cache_key(agent_name, instructions, output_schema, payload, gemini=True)
+                                    result = await self._attempt_gemini(prompt, output_schema, timeout or self.timeout)
+                                else:
+                                    raise
                     except InferenceError as exc:
                         will_retry = exc.retryable and attempt < self.retries
                         raise

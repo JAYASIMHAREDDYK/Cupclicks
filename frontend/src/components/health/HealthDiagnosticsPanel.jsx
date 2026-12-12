@@ -136,11 +136,14 @@ export function HealthDiagnosticsPanel({
               : 'info'
           }
           detail={
-            health?.inferenceLatencyMs !== null && health?.inferenceLatencyMs !== undefined
-              ? `Probe latency: ${formatDurationMs(health.inferenceLatencyMs)}`
-              : health?.configuredModel
-              ? `Model: ${health.configuredModel}`
-              : 'Using authenticated CLI default model'
+            [
+              health?.inferenceLatencyMs !== null && health?.inferenceLatencyMs !== undefined
+                ? `Probe: ${formatDurationMs(health.inferenceLatencyMs)}`
+                : null,
+              health?.configuredModel ? health.configuredModel : 'Authenticated CLI default',
+            ]
+              .filter(Boolean)
+              .join(' · ')
           }
         />
       </div>
@@ -164,7 +167,9 @@ export function HealthDiagnosticsPanel({
               • Inference subprocesses run exclusively on the backend host inside isolated temporary directories with read-only sandboxing.
             </p>
             <p>
-              • If authentication expires or subscription limits trigger, the backend surfaces the exact diagnostic code (`authentication_failed`, `rate_limited`, `timeout`) without silent model switching.
+              • If authentication expires or subscription limits trigger, the backend surfaces the exact diagnostic code (
+              <code className="font-mono">authentication_failed</code>, <code className="font-mono">rate_limited</code>,{' '}
+              <code className="font-mono">timeout</code>) and only uses an explicit env-configured fallback when surfaced in <code className="font-mono">configuredModel</code>.
             </p>
           </CardContent>
         </Card>
@@ -217,7 +222,7 @@ function StatusCard({ icon: Icon, label, value, badgeVariant, detail }) {
         <div className="mt-2 flex items-center gap-2">
           <Badge variant={badgeVariant}>{value}</Badge>
         </div>
-        <p className="mt-2 truncate text-[11px] text-[#1c1917]/65" title={detail}>
+        <p className="mt-2 line-clamp-2 text-[11px] text-[#1c1917]/65" title={detail}>
           {detail}
         </p>
       </CardContent>

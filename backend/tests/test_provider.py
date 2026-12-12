@@ -102,3 +102,34 @@ async def test_retries_rate_limit_and_cache_keys(monkeypatch, tmp_path):
     provider.model = "configuration-test-only"
     await provider.infer("test", "Synthetic extraction v2", data, ProbeResult)
     assert len(called) == 4
+
+
+@pytest.mark.asyncio
+async def test_gemini_fallback_on_rate_limit(monkeypatch, tmp_path):
+    from backend.storage import Store
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-never-logged")
+    store = Store(tmp_path / "fallback.sqlite")
+    provider = CodexInferenceProvider(store)
+    calls = []
+
+    async def installation():
+        return "0.172.0", True
+
+    async def codex_attempt(*args, **kwargs):
+        raise InferenceError("rate_limited", "Codex reported a rate or usage limit.", True)
+
+    async def gemini_attempt(prompt, schema, timeout):
+        calls.append((prompt, schema))
+        return ProbeResult(candidate_id="SYN-001", skills=["Python", "FastAPI"])
+
+    monkeypatch.setattr(provider, "installation", installation)
+    monkeypatch.setattr(provider, "_attempt", codex_attempt)
+    monkeypatch.setattr(provider, "_attempt_gemini", gemini_attempt)
+
+    await provider.ensure_ready()
+    assert provider.fallback_active is True
+    assert provider.configured_model == "codex-rate-limited -> gemini:gemini-3.5-flash-lite"
+    result = await provider.infer("test", "Synthetic extraction", {"text": "x"}, ProbeResult)
+    assert result.candidate_id == "SYN-001"
+    assert len(calls) == 2

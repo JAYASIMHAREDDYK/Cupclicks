@@ -596,6 +596,7 @@ export default function App() {
             selectedCandidateId={selectedCandidateId}
             onSelectCandidate={handleSelectCandidate}
             candidate={selectedCandidateId ? candidatesById[selectedCandidateId] : null}
+            candidatesById={candidatesById}
             report={currentReport}
             loading={candidateLoading}
             error={candidateError}
@@ -631,6 +632,16 @@ export default function App() {
           <BenchmarkPanel
             evaluation={evaluation}
             metrics={currentMetrics}
+            rankingsData={currentRankings}
+            candidatesById={candidatesById}
+            versionsHistory={versionsHistory}
+            selectedVersion={selectedVersion}
+            onSelectVersion={(v) => {
+              setSelectedVersion(v);
+              if (evaluation && !rankingsByVersion[v]) {
+                loadCompletedResults(evaluation.evaluationId, v);
+              }
+            }}
             metricsLoading={metricsLoading}
             metricsError={metricsError}
             onRefreshMetrics={handleRefreshMetrics}

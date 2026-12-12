@@ -372,10 +372,10 @@ export function DynamicRerankPanel({
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 10, right: 16, left: 0, bottom: 28 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(217,179,140,0.28)" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#57534e' }} angle={-20} textAnchor="end" height={52} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#57534e' }} angle={-20} textAnchor="end" height={60} interval={0} />
                     <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#57534e' }} />
-                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                    <Legend wrapperStyle={{ fontSize: 12, color: '#1c1917' }} />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} formatter={(val) => `${Number(val).toFixed(2)} / 100`} />
+                    <Legend verticalAlign="top" height={34} wrapperStyle={{ fontSize: 12, color: '#1c1917' }} />
                     <Bar dataKey="Previous" name={`v${rankingsData.evaluation.previousVersion}`} fill="#d6d3d1" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="Updated" name={`v${rankingsData.evaluation.version}`} fill="#ea580c" radius={[4, 4, 0, 0]} />
                   </BarChart>

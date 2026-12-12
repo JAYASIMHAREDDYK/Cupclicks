@@ -45,7 +45,7 @@ export function Sidebar({
             type="button"
             onClick={() => onSelectTab(item.id)}
             className={cn(
-              'inline-flex min-h-[34px] shrink-0 snap-start items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 sm:text-xs',
+              'inline-flex min-h-[34px] shrink-0 snap-start items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 xl:px-3 xl:text-xs',
               active
                 ? 'hg-paper-pill font-semibold'
                 : 'text-stone-600 hover:bg-stone-100 hover:text-[#1c1917]'

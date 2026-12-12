@@ -18,11 +18,19 @@ export function AgentActivityMap({ agents, states, events, onSelect }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-stone-900">Agent activity</h2>
-          <p className="text-xs text-stone-600">Moving packets indicate active agents.</p>
+          <p className="text-xs text-stone-600">Moving packets indicate active agents. Click any node below to inspect telemetry.</p>
         </div>
-        <p aria-live="polite" className="rounded-full bg-white/80 px-3 py-1.5 font-mono text-xs text-stone-800">
-          {completed}/{agents.length} complete · {running} active
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-[11px] text-stone-700">
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#b9a6a0]" />Pending</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#ea580c]" />Running</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#168363]" />Done</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#ba3557]" />Failed</span>
+          </div>
+          <p aria-live="polite" className="rounded-full bg-white/80 px-3 py-1.5 font-mono text-xs text-stone-800">
+            {completed}/{agents.length} complete · {running} active
+          </p>
+        </div>
       </div>
       <svg viewBox="0 0 460 300" className="mx-auto w-full max-w-xl" role="img" aria-label="Activity paths between agents and workflow hub">
         <defs>

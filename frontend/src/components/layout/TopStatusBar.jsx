@@ -65,6 +65,21 @@ export function TopStatusBar({
       ? 'warning'
       : 'destructive';
 
+  const shortHealthLabel =
+    diagnostic.category === 'ready'
+      ? health?.configuredModel?.includes('gemini')
+        ? 'Fallback Ready'
+        : 'Runtime Ready'
+      : diagnostic.category === 'not_checked'
+      ? 'Not Probed'
+      : diagnostic.category === 'usage_limit_reached'
+      ? 'Usage Limit'
+      : diagnostic.category === 'auth_required'
+      ? 'Auth Required'
+      : diagnostic.category === 'backend_disconnected'
+      ? 'Disconnected'
+      : 'Unavailable';
+
   const activeNavLabel = NAV_ITEMS.find((i) => i.id === activeTab)?.label || 'Overview';
 
   const handleMobileSelect = (id) => {
@@ -86,7 +101,7 @@ export function TopStatusBar({
         </div>
       )}
 
-      <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-2 px-3.5 py-2.5 sm:px-5">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3.5 py-2.5 sm:px-5">
         {/* Brand Wordmark */}
         <div className="flex min-w-0 items-center gap-2">
           <button
@@ -181,8 +196,9 @@ export function TopStatusBar({
           <button
             type="button"
             onClick={onOpenHealthTab}
-            title={`API: ${API_BASE_URL}`}
-            className="flex max-w-[138px] items-center gap-1.5 rounded-full border border-stone-200 bg-white px-2.5 py-1.5 text-left shadow-xs transition-colors hover:border-orange-300 hover:bg-[#fff7ed]/60 sm:max-w-none sm:gap-2 sm:px-3"
+            title={`${diagnostic.title} · API: ${API_BASE_URL}`}
+            aria-label={diagnostic.title}
+            className="flex max-w-[148px] items-center gap-1.5 rounded-full border border-stone-200 bg-white px-2.5 py-1.5 text-left shadow-xs transition-colors hover:border-orange-300 hover:bg-[#fff7ed]/60 sm:max-w-none sm:gap-2 sm:px-3"
           >
             {diagnostic.category === 'ready' ? (
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
@@ -192,9 +208,9 @@ export function TopStatusBar({
               <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-amber-600" />
             )}
             <span className="truncate text-[11px] font-medium text-[#1c1917] sm:text-xs">
-              {diagnostic.title}
+              {shortHealthLabel}
             </span>
-            <Badge variant={statusBadgeVariant} className="hidden text-[10px] sm:inline-flex">
+            <Badge variant={statusBadgeVariant} className="hidden text-[10px] xl:inline-flex">
               {health?.cliInstalled ? `CLI ${health.cliVersion || 'Ready'}` : 'Offline'}
             </Badge>
           </button>

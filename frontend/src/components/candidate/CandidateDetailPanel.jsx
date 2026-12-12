@@ -17,6 +17,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -35,6 +36,7 @@ export function CandidateDetailPanel({
   selectedCandidateId,
   onSelectCandidate,
   candidate,
+  candidatesById = {},
   report,
   loading,
   error,
@@ -161,11 +163,14 @@ export function CandidateDetailPanel({
               onChange={(e) => onSelectCandidate(e.target.value)}
               className="h-9 w-full max-w-full rounded-full border border-stone-200 bg-white px-3.5 text-xs font-medium text-[#1c1917] sm:w-auto"
             >
-              {rankedList.map((r) => (
-                <option key={r.candidateId} value={r.candidateId}>
-                  #{r.rank} · {r.candidateId} ({r.score.toFixed(1)})
-                </option>
-              ))}
+              {rankedList.map((r) => {
+                const displayName = candidatesById?.[r.candidateId]?.profile?.name || r.candidateId;
+                return (
+                  <option key={r.candidateId} value={r.candidateId}>
+                    #{r.rank} · {displayName} ({r.score.toFixed(1)})
+                  </option>
+                );
+              })}
             </select>
           )}
         </div>
@@ -283,7 +288,8 @@ export function CandidateDetailPanel({
                             <CartesianGrid strokeDasharray="3 3" stroke="rgba(217,179,140,0.28)" />
                             <XAxis dataKey="category" tick={{ fontSize: 11, fill: '#57534e' }} />
                             <YAxis tick={{ fontSize: 11, fill: '#57534e' }} />
-                            <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                            <Tooltip contentStyle={CHART_TOOLTIP_STYLE} formatter={(val) => `${Number(val).toFixed(1)} pts`} />
+                            <Legend verticalAlign="top" height={32} wrapperStyle={{ fontSize: 11, color: '#1c1917' }} />
                             <Bar dataKey="points" name="Earned Points" fill="#0f766e" radius={[4, 4, 0, 0]} />
                             <Bar dataKey="weight" name="Effective Weight" fill="#fed7aa" radius={[4, 4, 0, 0]} />
                           </BarChart>
@@ -339,7 +345,7 @@ export function CandidateDetailPanel({
                             {emp.description && (
                               <p className="mt-2 text-[#1c1917]/75">{emp.description}</p>
                             )}
-                            <EvidenceButtons ids={emp.evidenceIds} onSelect={setHighlightedEvidenceId} />
+                            <EvidenceButtons ids={emp.evidenceIds} onSelect={handleJumpToEvidence} />
                           </div>
                         );
                       })
@@ -363,7 +369,7 @@ export function CandidateDetailPanel({
                           <div key={p.id} className="rounded-xl border border-stone-200 bg-white/80 p-2.5">
                             <div className="font-semibold text-[#1c1917]">{p.name ?? <UnknownNull />}</div>
                             {p.description && <p className="mt-1 text-[#1c1917]/70">{p.description}</p>}
-                            <EvidenceButtons ids={p.evidenceIds} onSelect={setHighlightedEvidenceId} />
+                            <EvidenceButtons ids={p.evidenceIds} onSelect={handleJumpToEvidence} />
                           </div>
                         ))
                       )}
@@ -384,7 +390,7 @@ export function CandidateDetailPanel({
                             {ed.qualification ?? <UnknownNull />} {ed.fieldOfStudy ? `in ${ed.fieldOfStudy}` : ''}
                           </div>
                           <div className="text-[#1c1917]/55">{ed.institution ?? <UnknownNull />}</div>
-                          <EvidenceButtons ids={ed.evidenceIds} onSelect={setHighlightedEvidenceId} />
+                          <EvidenceButtons ids={ed.evidenceIds} onSelect={handleJumpToEvidence} />
                         </div>
                       ))}
                       {profile.certifications.map((cert, i) => (
@@ -441,7 +447,7 @@ export function CandidateDetailPanel({
                             <Badge variant="destructive">{v.reason}</Badge>
                           </div>
                           <p className="mt-1 text-rose-900/85">{v.detail}</p>
-                          <EvidenceButtons ids={v.evidenceIds} onSelect={setHighlightedEvidenceId} />
+                          <EvidenceButtons ids={v.evidenceIds} onSelect={handleJumpToEvidence} />
                         </div>
                       ))
                     )}
@@ -488,7 +494,7 @@ export function CandidateDetailPanel({
                           {report.strengths.map((s, idx) => (
                             <div key={idx} className="rounded-xl border border-emerald-300 bg-emerald-50/80 p-3">
                               <p className="text-[#1c1917]/90">{s.summary}</p>
-                              <EvidenceButtons ids={s.evidenceIds} onSelect={setHighlightedEvidenceId} />
+                              <EvidenceButtons ids={s.evidenceIds} onSelect={handleJumpToEvidence} />
                             </div>
                           ))}
                         </div>
@@ -500,7 +506,7 @@ export function CandidateDetailPanel({
                           {report.recommendations.map((rec, idx) => (
                             <div key={idx} className="rounded-xl border border-stone-200 bg-stone-50 p-3">
                               <p className="text-[#1c1917]/90">{rec.summary}</p>
-                              <EvidenceButtons ids={rec.evidenceIds} onSelect={setHighlightedEvidenceId} />
+                              <EvidenceButtons ids={rec.evidenceIds} onSelect={handleJumpToEvidence} />
                             </div>
                           ))}
                         </div>

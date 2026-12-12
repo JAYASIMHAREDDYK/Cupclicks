@@ -139,7 +139,8 @@ def create_app(*, db_path=None, provider_factory=CodexInferenceProvider, embeddi
         inference = ("failed" if provider.probe_error else "passed" if latency is not None else "not_checked")
         result = dict(status="unavailable" if failure else ("ok" if latency is not None else "degraded"),
                       cliInstalled=installed, cliVersion=version, authenticated=authenticated, inference=inference,
-                      configuredModel=provider.model, inferenceLatencyMs=latency, checkedAt=utc_now(),
+                      configuredModel=getattr(provider, "configured_model", provider.model),
+                      inferenceLatencyMs=latency, checkedAt=utc_now(),
                       error=failure.as_dict() if failure else None)
         return JSONResponse(result, status_code=503 if failure else 200)
 

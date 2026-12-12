@@ -161,7 +161,7 @@ export function ResumeUploadZone({
           </div>
           <p className="mt-3 text-sm font-medium text-[#1c1917]">
             Drop one or more resumes here, or{' '}
-            <span className="font-serif italic text-orange-700 underline decoration-white/30 underline-offset-4">
+            <span className="font-serif italic text-orange-700 underline decoration-orange-300 underline-offset-4">
               browse files
             </span>
           </p>

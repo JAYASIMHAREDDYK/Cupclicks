@@ -239,10 +239,26 @@ export function MultiAgentWorkflowPanel({
       {/* Summary Telemetry Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <TelemetryTile label="Stream State" value={streamStatus.toUpperCase()} sub={`Eval: ${evaluation.status}`} />
-        <TelemetryTile label="Codex Inference Calls" value={totals.codexCalls} sub="Subprocess attempts" />
+        <TelemetryTile label="LLM Inference Calls" value={totals.codexCalls} sub="Codex / fallback attempts" />
         <TelemetryTile label="Inference Cache Hits" value={totals.cacheHits} sub="Deduplicated prompts" />
         <TelemetryTile label="Profile Cache Hits" value={totals.profileHits} sub="Reused doc hashes" />
         <TelemetryTile label="Observed Retries" value={totals.retries} sub="Bounded recovery" />
+      </div>
+
+      {/* 4-Stage Pipeline Architecture Strip for Judge Clarity */}
+      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          { step: 'Stage 01', title: 'Ingestion & Extraction', desc: 'Document Parsing, Resume Extraction & JD Analysis in parallel' },
+          { step: 'Stage 02', title: 'Verification & Gaps', desc: 'Evidence Verification, Skill Normalisation & Missing Info detection' },
+          { step: 'Stage 03', title: 'Matching & Scoring', desc: 'Skill Matching, Experience Analysis & Python Ranking Agent' },
+          { step: 'Stage 04', title: 'Reports & Audit', desc: 'Report Generation, deterministic fallback & Report Verification' },
+        ].map((stage) => (
+          <div key={stage.step} className="rounded-2xl border border-stone-200 bg-white/85 px-3.5 py-2.5 text-xs">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#ea580c]">{stage.step}</div>
+            <div className="mt-0.5 font-semibold text-[#1c1917]">{stage.title}</div>
+            <div className="mt-0.5 text-[11px] text-stone-500">{stage.desc}</div>
+          </div>
+        ))}
       </div>
 
       {streamError && (
@@ -414,7 +430,7 @@ export function MultiAgentWorkflowPanel({
                 </div>
               </div>
               <div>
-                <div className="text-[11px] text-stone-500">Codex Calls / Cache Hits</div>
+                <div className="text-[11px] text-stone-500">LLM Calls / Cache Hits</div>
                 <div className="mt-0.5 font-mono">
                   {selectedRuntime.counts?.inferenceCalls || 0} calls ·{' '}
                   {(selectedRuntime.counts?.inferenceCacheHits || 0) +

@@ -185,7 +185,7 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(38%_30%_at_50%_48%,rgba(255,253,249,0.48),transparent_68%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(38%_30%_at_50%_48%,rgba(255,253,249,0.22),transparent_68%)]"
         />
 
         <div className="relative z-10 flex max-w-4xl flex-col items-center text-center">
@@ -259,7 +259,7 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
       >
         <div className="mx-auto flex max-w-[1180px] items-center px-5 py-20 lg:sticky lg:top-16 lg:min-h-[calc(100svh-64px)] lg:py-12">
           {/* Subtle ambient WebGL orb responding to scroll chapters */}
-          <div className="pointer-events-none absolute inset-0 opacity-45">
+          <div className="pointer-events-none absolute inset-0 opacity-75">
             <OrbShaderCanvas
               particleCount={24000}
               pointSize={17}

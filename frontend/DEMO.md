@@ -7,10 +7,10 @@ Aligned with the five VertechX 14.0 judging criteria:
 2. Point out live `GET /api/health` diagnostics (`cliInstalled`, `authenticated`, `inference`, host-side authentication boundary — zero credentials collected in browser).
 3. Click **Run Live Inference Probe** (`?checkInference=true`) to verify real `codex exec` latency.
 
-## Minute 0:45 – 1:45 | Bulk Intake & Six-Agent LangGraph Stream (Criteria 1 & 2)
+## Minute 0:45 – 1:45 | Bulk Intake & 12-Agent LangGraph Stream (Criteria 1 & 2)
 1. Switch to **Intake & JD** and drag-drop the 15 synthetic resumes from `datasets/resumes/` (PDF, DOCX, TXT). Point out format validation and batch counter.
 2. Click **Load Benchmark JD** (or paste `datasets/jobs/primary_jd.txt`), inspect weights (`45/25/15/10/5`), and click **Start Multi-Agent Evaluation**.
-3. Switch automatically to **Agent Workflow**: highlight parallel `Resume Extraction` + `Job Description` branches, `Validation` join with bounded retry gate, Codex Inference vs Deterministic Python badges, live candidate counts, and absence of hidden model reasoning.
+3. Switch automatically to **Workflow**: highlight parallel `Document Parsing` + `JD Analysis` branches, `Evidence Verification` (`validation`) join with bounded retry gate, LLM Inference vs Deterministic badges, live candidate counts, and absence of hidden model reasoning.
 
 ## Minute 1:45 – 3:15 | Leaderboard, Extraction Accuracy & Missing Info (Criteria 1, 2, 3, 4, 5)
 1. Open **Leaderboard** and show deterministic backend ranking:

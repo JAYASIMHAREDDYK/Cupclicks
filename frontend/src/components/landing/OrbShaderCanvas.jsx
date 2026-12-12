@@ -148,12 +148,12 @@ const FRAGMENT_SHADER = `
     float sprite = exp(-d * falloff);
 
     float depthFade = clamp((uFar - vDepth) / max(0.01, uFar - uNear), 0.0, 1.0);
-    depthFade = 0.42 + 0.58 * depthFade;
+    depthFade = 0.52 + 0.48 * depthFade;
 
-    float densityBoost = 0.65 + 0.35 * smoothstep(0.04, 0.75, vDensity);
+    float densityBoost = 0.78 + 0.22 * smoothstep(0.04, 0.75, vDensity);
     vec3 col = mix(uColor, uColorAccent, vTint);
 
-    float alpha = sprite * depthFade * densityBoost * uOpacity * mix(0.96, 0.55, big);
+    float alpha = sprite * depthFade * densityBoost * uOpacity * mix(1.0, 0.68, big);
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
   }
 `;
@@ -217,7 +217,7 @@ export function OrbShaderCanvas({
   panY = 0,
   zoom = 1,
   glow = 1,
-  accentHex = [0.88, 0.56, 0.08],
+  accentHex = [0.68, 0.25, 0.04],
 }) {
   const hostRef = useRef(null);
   const [fallback, setFallback] = useState(false);
@@ -428,9 +428,9 @@ export function OrbShaderCanvas({
       gl.uniform1f(locs.uRotationSpeed, 0.045);
       gl.uniform1f(locs.uBreathAmp, 0.09);
       gl.uniform1f(locs.uBreathSpeed, 1.45);
-      gl.uniform3f(locs.uColor, 0.82, 0.33, 0.14);
+      gl.uniform3f(locs.uColor, 0.36, 0.11, 0.05);
       gl.uniform3f(locs.uColorAccent, accentHex[0], accentHex[1], accentHex[2]);
-      gl.uniform1f(locs.uOpacity, 0.96 * curGlow);
+      gl.uniform1f(locs.uOpacity, 1.0 * curGlow);
       gl.uniform1f(locs.uNear, near);
       gl.uniform1f(locs.uFar, far);
 
@@ -481,7 +481,7 @@ export function OrbShaderCanvas({
             className="h-[440px] w-[440px] rounded-full opacity-75 blur-3xl"
             style={{
               background:
-                'radial-gradient(circle, rgba(254,240,138,0.8) 0%, rgba(254,215,170,0.6) 44%, rgba(255,253,249,0) 74%)',
+                'radial-gradient(circle, rgba(180,68,24,0.55) 0%, rgba(124,45,18,0.35) 44%, rgba(255,253,249,0) 74%)',
             }}
           />
         </div>

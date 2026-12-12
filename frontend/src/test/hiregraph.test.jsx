@@ -109,7 +109,7 @@ describe('Bulk resume upload & JD editor', () => {
   });
 });
 
-describe('Six-Agent workflow, leaderboard, evidence viewer, rerank, and benchmark', () => {
+describe('Twelve-Agent workflow, leaderboard, evidence viewer, rerank, and benchmark', () => {
   const sampleEval = {
     evaluationId: 'eval_1',
     jobId: 'job_1',
@@ -426,7 +426,7 @@ describe('Six-Agent workflow, leaderboard, evidence viewer, rerank, and benchmar
     expect(screen.getByText('91.5 / 100')).toBeInTheDocument();
     expect(screen.getByText(/Candidate Score Distribution/i)).toBeInTheDocument();
     expect(screen.getByText(/Skill Evidence Mix/i)).toBeInTheDocument();
-    expect(screen.getByText(/50.0%/)).toBeInTheDocument();
+    expect(screen.getAllByText(/50\.0%/)).toHaveLength(2);
   });
 
   it('keeps mock mode disabled by default for live backend integration', async () => {

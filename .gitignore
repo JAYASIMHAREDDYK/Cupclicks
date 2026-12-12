@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Local SQLite databases and uploaded artifacts
+backend/data/
+*.sqlite
+*.sqlite3
+*.sqlite-*
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+# Environment and credentials (never commit secrets)
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+*.pem
+*.key
+
+# OS and editor noise
+.DS_Store
+Thumbs.db

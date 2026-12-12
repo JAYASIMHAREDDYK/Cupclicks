@@ -30,3 +30,9 @@ def test_missing_information_distinguishes_extraction_failure():
     result = detect_missing(MissingInformationInput(profile))
     assert not result.extraction_failed
     assert {"name", "skills", "employment", "education"} <= {row.field for row in result.findings}
+
+
+def test_experience_union_does_not_double_count_overlapping_roles():
+    from backend.agents.experience import periods_union
+
+    assert periods_union([(0, 12), (4, 16), (18, 20)]) == 18

@@ -124,7 +124,7 @@ class MatchingResult:
     failure: InferenceError | None
 
 
-async def match(item: MatchingInput, embeddings, infer) -> MatchingResult:
+async def match_skills(item: MatchingInput, embeddings, infer) -> MatchingResult:
     profile, requirements = item.profile.model_dump(), item.requirements.model_dump()
     evidence = {row["id"]: row["quote"] for row in profile["evidence"]}
 
@@ -133,7 +133,7 @@ async def match(item: MatchingInput, embeddings, infer) -> MatchingResult:
 
     options = []
     actions = {}
-    skills, employment, project_checks, education_checks = [], [], [], []
+    skills, project_checks, education_checks = [], [], []
 
     def offer(category, requirement, refs, target, candidate=None):
         key = f"opt_{len(actions)}"
@@ -194,29 +194,6 @@ async def match(item: MatchingInput, embeddings, infer) -> MatchingResult:
             for _, name, refs in sorted(scored, key=lambda row: (-row[0], normalize(row[1])))[:2]:
                 offer("skills", requirement, refs, current, name)
 
-    role_criteria = requirements["responsibilities"] + requirements["mandatorySkills"] + requirements["preferredSkills"]
-    if requirements["relevantExperience"]:
-        role_criteria.append(requirements["relevantExperience"]["requirement"])
-    for role in profile["employment"]:
-        quote = quotes(role["evidenceIds"])
-        minimum = requirements["relevantExperience"]
-        scoped = [r for r in requirements["mandatorySkills"] if minimum and
-                  mentions(r["text"], minimum["requirement"]["text"])]
-        criteria = scoped or role_criteria
-        matched = [r["id"] for r in criteria if mentions(r["text"], quote)]
-        disqualified = bool(scoped) and all(
-            any(mentions(other, quote) for pair in CONFLICTS if canonical(r["text"]) in pair
-                for other in pair if other != canonical(r["text"])) for r in scoped
-        )
-        relevance = "relevant" if matched else "irrelevant" if disqualified else "undetermined"
-        assessment = dict(employmentId=role["id"], relevance=relevance,
-                          creditedMonths=None, requirementIds=matched, evidenceIds=role["evidenceIds"])
-        if relevance == "undetermined" and role_criteria and quote:
-            # Offer a single contextual assessment per role, with the role criteria combined.
-            requirement = dict(text="; ".join(r["text"] for r in role_criteria)[:2400], id=None)
-            offer("employment", requirement, role["evidenceIds"], assessment)
-        employment.append(assessment)
-
     for group, records, output in (
         ("projectExpectations", profile["projects"], project_checks),
         ("education", profile["education"] + profile["certifications"], education_checks),
@@ -253,31 +230,23 @@ async def match(item: MatchingInput, embeddings, infer) -> MatchingResult:
                     canonical(candidate) != canonical(criterion["text"])
                 ):
                     target.update(matchType="transferable", candidateSkill=candidate, evidenceIds=refs)
-            elif category == "employment":
-                if selected in ("supported", "unsupported"):
-                    target["relevance"] = "relevant" if selected == "supported" else "irrelevant"
             elif selected == "supported" and target["status"] != "verified":
                 target.update(status="verified", evidenceIds=refs)
 
-    periods = []
-    undated = []
-    for role, assessment in zip(profile["employment"], employment, strict=True):
-        if assessment["relevance"] == "relevant":
-            period = employment_interval(role, item.scoring_date)
-            if period is not None:
-                assessment["creditedMonths"] = min(1200, period[1] - period[0])
-                periods.append(period)
-            elif role["durationMonths"] is not None:
-                assessment["creditedMonths"] = role["durationMonths"]
-                undated.append(role["durationMonths"])
-    months = periods_union(periods)
-    if undated:
-        # The maximum is a lower bound when undated roles could overlap all dated roles.
-        months = max(months or 0, max(undated))
-    if months is None and employment and all(role["relevance"] == "irrelevant" for role in employment):
-        months = 0
     return MatchingResult(
-        matches=CandidateMatches(skills=skills, employment=employment, relevantExperienceMonths=months,
+        matches=CandidateMatches(skills=skills, employment=[], relevantExperienceMonths=None,
                                  projects=project_checks, education=education_checks),
         failure=failure,
     )
+
+
+async def match(item: MatchingInput, embeddings, infer) -> MatchingResult:
+    """Compatibility for internal callers that expect combined assessments."""
+    from backend.agents.experience import ExperienceInput, analyze_experience
+
+    skills = await match_skills(item, embeddings, infer)
+    roles = await analyze_experience(ExperienceInput(item.profile, item.requirements, item.scoring_date), infer)
+    combined = skills.matches.model_copy(update={
+        "employment": roles.employment, "relevantExperienceMonths": roles.months,
+    })
+    return MatchingResult(combined, skills.failure or roles.failure)

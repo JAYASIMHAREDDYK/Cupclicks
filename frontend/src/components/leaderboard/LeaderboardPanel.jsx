@@ -181,7 +181,7 @@ export function LeaderboardPanel({
           </p>
         </div>
 
-        <Button type="button" onClick={onExportAllPdf} disabled={exportingPdf}>
+        <Button type="button" onClick={onExportAllPdf} disabled={exportingPdf} className="w-full sm:w-auto">
           <Download className="h-4 w-4" />
           {exportingPdf ? 'Generating PDF...' : 'Export All Reports (PDF)'}
         </Button>

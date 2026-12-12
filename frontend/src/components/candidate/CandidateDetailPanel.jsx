@@ -170,15 +170,15 @@ export function CandidateDetailPanel({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
           {report && (
-            <Button type="button" variant="outline" size="sm" onClick={downloadJsonReport}>
+            <Button type="button" variant="outline" size="sm" onClick={downloadJsonReport} className="w-full sm:w-auto">
               <Download className="h-3.5 w-3.5" />
               Download Report JSON
             </Button>
           )}
           {evaluationId && (
-            <Button type="button" size="sm" onClick={() => onDownloadPdf(selectedCandidateId)} disabled={downloadingPdf}>
+            <Button type="button" size="sm" onClick={() => onDownloadPdf(selectedCandidateId)} disabled={downloadingPdf} className="w-full sm:w-auto">
               <Download className="h-3.5 w-3.5" />
               {downloadingPdf ? 'Downloading...' : 'Download PDF Report'}
             </Button>
@@ -513,7 +513,7 @@ export function CandidateDetailPanel({
           </div>
 
           <div className="lg:col-span-5">
-            <Card className="sticky top-24">
+            <Card className="lg:sticky lg:top-24">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <Quote className="h-4 w-4 text-[#ea580c]" />
@@ -523,7 +523,7 @@ export function CandidateDetailPanel({
                   Click any evidence tag on the left to jump to its verbatim resume quote and page number.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="max-h-[640px] space-y-2.5 overflow-y-auto">
+              <CardContent className="space-y-2.5 lg:max-h-[640px] lg:overflow-y-auto">
                 {Array.from(evidenceMap.values()).length === 0 ? (
                   <p className="text-xs text-[#1c1917]/55">No evidence excerpts available.</p>
                 ) : (

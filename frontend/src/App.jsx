@@ -451,7 +451,7 @@ export default function App() {
           />
         </main>
       ) : (
-      <main className="mx-auto w-full max-w-[1260px] flex-1 px-5 py-8">
+      <main className="mx-auto w-full max-w-[1260px] flex-1 px-3.5 py-5 sm:px-5 sm:py-8">
         <Suspense
           fallback={
             <div className="hg-glass rounded-2xl p-8 text-center text-xs text-stone-500">

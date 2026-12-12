@@ -105,6 +105,9 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
   const [chapterIdx, setChapterIdx] = useState(0);
   const [scrollProg, setScrollProg] = useState(0);
   const [manualLock, setManualLock] = useState(false);
+  const [isCompactMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
   const storyRef = useRef(null);
   const activeChapter = AGENT_CHAPTERS[chapterIdx];
 
@@ -171,8 +174,8 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
 
         <div className="pointer-events-none absolute inset-0">
           <OrbShaderCanvas
-            particleCount={56000}
-            pointSize={19}
+            particleCount={isCompactMobile ? 24000 : 56000}
+            pointSize={isCompactMobile ? 20 : 19}
             panX={0}
             panY={0}
             zoom={1}
@@ -217,11 +220,11 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
             AI‑powered multi-agent resume extraction, skill verification, and reproducible candidate ranking
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 flex w-full max-w-sm flex-col items-stretch justify-center gap-3 sm:mt-9 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center">
             <button
               type="button"
               onClick={() => onNavigate('intake')}
-              className="hg-paper-pill inline-flex h-[44px] items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-transform active:scale-[0.98]"
+              className="hg-paper-pill inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-transform active:scale-[0.98] sm:h-[44px] sm:w-auto"
             >
               <span>Upload Resumes &amp; Screen</span>
               <ArrowRight className="h-4 w-4" />
@@ -233,7 +236,7 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
                 onRunProbe?.();
                 onNavigate('health');
               }}
-              className="hg-glass inline-flex h-[44px] items-center justify-center gap-2 rounded-full px-6 text-sm font-medium text-[#1c1917] transition-transform hover:border-orange-300 active:scale-[0.98]"
+              className="hg-glass inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-medium text-[#1c1917] transition-transform hover:border-orange-300 active:scale-[0.98] sm:h-[44px] sm:w-auto"
             >
               <span>Inspect Codex Runtime</span>
               <ArrowRight className="h-4 w-4 text-orange-600" />
@@ -339,7 +342,7 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3 pt-1">
+                  <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-3 sm:gap-3">
                     <div className="rounded-2xl border border-amber-200/80 bg-[#fefce8] p-3">
                       <div className="text-[10px] uppercase tracking-wider text-[#78716c]">Unknowns</div>
                       <div className="mt-1 font-mono text-sm font-semibold text-amber-800">Null-Safe</div>

@@ -44,12 +44,13 @@ export function HealthDiagnosticsPanel({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <Button
             type="button"
             variant="outline"
             onClick={() => onCheckHealth(false)}
             disabled={healthLoading}
+            className="w-full sm:w-auto"
           >
             <RefreshCw className={`h-4 w-4 ${healthLoading ? 'animate-spin' : ''}`} />
             Quick Status Check
@@ -58,6 +59,7 @@ export function HealthDiagnosticsPanel({
             type="button"
             onClick={() => onCheckHealth(true)}
             disabled={healthLoading}
+            className="w-full sm:w-auto"
           >
             <Activity className="h-4 w-4" />
             Run Live Inference Probe

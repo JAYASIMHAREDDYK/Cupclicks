@@ -89,7 +89,7 @@ export function BenchmarkPanel({
           </p>
         </div>
 
-        <Button type="button" variant="outline" onClick={onRefreshMetrics} disabled={metricsLoading}>
+        <Button type="button" variant="outline" onClick={onRefreshMetrics} disabled={metricsLoading} className="w-full sm:w-auto">
           <RefreshCw className={`h-4 w-4 ${metricsLoading ? 'animate-spin' : ''}`} />
           Refresh Metrics
         </Button>

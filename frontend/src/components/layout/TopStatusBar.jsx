@@ -54,20 +54,20 @@ export function TopStatusBar({
         </div>
       )}
 
-      <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-2 px-5 py-2.5">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-5">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => onSelectTab('landing')}
-            className="group flex items-center gap-2.5 text-left focus-visible:outline-none"
+            className="group flex items-center gap-2 text-left focus-visible:outline-none"
           >
             <span className="hg-peach-pill flex h-7 w-7 items-center justify-center rounded-full font-mono text-[11px] font-bold transition-transform group-hover:scale-105">
               hg
             </span>
-            <span className="text-base font-semibold tracking-tight text-[#1c1917]">
+            <span className="text-sm font-semibold tracking-tight text-[#1c1917] sm:text-base">
               hiregraph
             </span>
-            <span className="rounded-full border border-orange-200 bg-[#fff7ed] px-2 py-0.5 font-mono text-[10px] text-orange-800">
+            <span className="hidden rounded-full border border-orange-200 bg-[#fff7ed] px-2 py-0.5 font-mono text-[10px] text-orange-800 sm:inline-flex">
               codex
             </span>
           </button>
@@ -135,16 +135,16 @@ export function TopStatusBar({
             type="button"
             onClick={onOpenHealthTab}
             title={`API: ${API_BASE_URL}`}
-            className="flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-left shadow-xs transition-colors hover:border-orange-300 hover:bg-[#fff7ed]/60"
+            className="flex max-w-[165px] items-center gap-1.5 rounded-full border border-stone-200 bg-white px-2.5 py-1.5 text-left shadow-xs transition-colors hover:border-orange-300 hover:bg-[#fff7ed]/60 sm:max-w-none sm:gap-2 sm:px-3"
           >
             {diagnostic.category === 'ready' ? (
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
             ) : diagnostic.category === 'backend_disconnected' ? (
-              <WifiOff className="h-3.5 w-3.5 text-rose-600" />
+              <WifiOff className="h-3.5 w-3.5 shrink-0 text-rose-600" />
             ) : (
-              <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
+              <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-amber-600" />
             )}
-            <span className="text-xs font-medium text-[#1c1917]">{diagnostic.title}</span>
+            <span className="truncate text-[11px] font-medium text-[#1c1917] sm:text-xs">{diagnostic.title}</span>
             <Badge variant={statusBadgeVariant} className="hidden text-[10px] sm:inline-flex">
               {health?.cliInstalled ? `CLI ${health.cliVersion || 'Ready'}` : 'Offline'}
             </Badge>

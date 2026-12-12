@@ -29,3 +29,12 @@ export function formatPercent(fraction) {
   }
   return `${(fraction * 100).toFixed(1)}%`;
 }
+
+export const CHART_TOOLTIP_STYLE = {
+  backgroundColor: '#fffdf9',
+  border: '1px solid rgba(234, 154, 98, 0.5)',
+  borderRadius: '12px',
+  boxShadow: '0 12px 32px -12px rgba(161, 98, 55, 0.22)',
+  color: '#1c1917',
+  fontSize: '12px',
+};

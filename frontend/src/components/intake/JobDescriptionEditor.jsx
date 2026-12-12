@@ -257,7 +257,7 @@ export function JobDescriptionEditor({
                     onChange={(e) => updateWeight(w.key, e.target.value)}
                     className="h-8 font-mono text-xs"
                   />
-                  <span className="text-xs text-[#1c1917]/45">%</span>
+                  <span className="text-xs text-[#1c1917]/65">%</span>
                 </div>
               </div>
             ))}

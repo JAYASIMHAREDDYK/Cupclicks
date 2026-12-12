@@ -28,15 +28,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { cn, formatMonthsAsYears } from '@/lib/utils';
-
-const DARK_TOOLTIP_STYLE = {
-  backgroundColor: '#fff7ed',
-  border: '1px solid rgba(234,154,98,0.45)',
-  borderRadius: '12px',
-  color: '#1c1917',
-  fontSize: '12px',
-};
+import { CHART_TOOLTIP_STYLE, cn, formatMonthsAsYears } from '@/lib/utils';
 
 export function CandidateDetailPanel({
   rankedList,
@@ -291,9 +283,9 @@ export function CandidateDetailPanel({
                             <CartesianGrid strokeDasharray="3 3" stroke="rgba(217,179,140,0.28)" />
                             <XAxis dataKey="category" tick={{ fontSize: 11, fill: '#57534e' }} />
                             <YAxis tick={{ fontSize: 11, fill: '#57534e' }} />
-                            <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
-                            <Bar dataKey="points" name="Earned Points" fill="#10b981" radius={[4, 4, 0, 0]} />
-                            <Bar dataKey="weight" name="Effective Weight" fill="rgba(254,215,170,0.65)" radius={[4, 4, 0, 0]} />
+                            <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                            <Bar dataKey="points" name="Earned Points" fill="#0f766e" radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="weight" name="Effective Weight" fill="#fed7aa" radius={[4, 4, 0, 0]} />
                           </BarChart>
                         </ResponsiveContainer>
                       </div>

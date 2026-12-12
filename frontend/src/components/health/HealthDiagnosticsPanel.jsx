@@ -210,12 +210,12 @@ function StatusCard({ icon: Icon, label, value, badgeVariant, detail }) {
       <CardContent className="p-4">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-[#1c1917]/55">{label}</span>
-          <Icon className="h-4 w-4 text-[#1c1917]/40" />
+          <Icon className="h-4 w-4 text-[#1c1917]/60" />
         </div>
         <div className="mt-2 flex items-center gap-2">
           <Badge variant={badgeVariant}>{value}</Badge>
         </div>
-        <p className="mt-2 truncate text-[11px] text-[#1c1917]/45" title={detail}>
+        <p className="mt-2 truncate text-[11px] text-[#1c1917]/65" title={detail}>
           {detail}
         </p>
       </CardContent>

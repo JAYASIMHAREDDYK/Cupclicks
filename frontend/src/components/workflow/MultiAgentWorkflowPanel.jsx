@@ -26,7 +26,7 @@ const STATUS_STYLES = {
     badge: 'secondary',
     label: 'Pending',
     icon: Clock,
-    iconClass: 'text-[#1c1917]/45',
+    iconClass: 'text-[#1c1917]/65',
   },
   running: {
     border: 'border-orange-400 bg-[#fef9c3]/70 ring-2 ring-orange-300/50',
@@ -54,7 +54,7 @@ const STATUS_STYLES = {
     badge: 'outline',
     label: 'Skipped',
     icon: Clock,
-    iconClass: 'text-[#1c1917]/40',
+    iconClass: 'text-[#1c1917]/60',
   },
 };
 
@@ -205,7 +205,7 @@ export function MultiAgentWorkflowPanel({
         <CardContent>
           <div className="grid gap-4 lg:grid-cols-5">
             <div className="space-y-3 lg:col-span-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/45">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/65">
                 Parallel Entry
               </div>
               <AgentNodeCard
@@ -223,7 +223,7 @@ export function MultiAgentWorkflowPanel({
             </div>
 
             <div className="flex flex-col justify-center space-y-2 lg:col-span-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/45">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/65">
                 Join & Retry Gate
               </div>
               <AgentNodeCard
@@ -241,7 +241,7 @@ export function MultiAgentWorkflowPanel({
             </div>
 
             <div className="flex flex-col justify-center space-y-2 lg:col-span-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/45">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/65">
                 Contextual Matching
               </div>
               <AgentNodeCard
@@ -253,7 +253,7 @@ export function MultiAgentWorkflowPanel({
             </div>
 
             <div className="flex flex-col justify-center space-y-2 lg:col-span-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/45">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/65">
                 Immutable Scoring
               </div>
               <AgentNodeCard
@@ -265,7 +265,7 @@ export function MultiAgentWorkflowPanel({
             </div>
 
             <div className="flex flex-col justify-center space-y-2 lg:col-span-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/45">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/65">
                 Evidence Synthesis
               </div>
               <AgentNodeCard
@@ -352,11 +352,11 @@ export function MultiAgentWorkflowPanel({
           <CardContent>
             <div className="max-h-64 space-y-1.5 overflow-y-auto rounded-xl border border-orange-200/75 bg-[#fff8ed] p-3 font-mono text-[11px] text-[#1c1917]/85">
               {events.length === 0 ? (
-                <div className="text-[#1c1917]/45">Waiting for backend workflow events...</div>
+                <div className="text-[#1c1917]/65">Waiting for backend workflow events...</div>
               ) : (
                 events.map((evt) => (
                   <div key={evt.sequence} className="flex items-start gap-2 border-b border-white/[0.06] pb-1 last:border-0">
-                    <span className="shrink-0 text-[#1c1917]/40">#{evt.sequence}</span>
+                    <span className="shrink-0 text-[#1c1917]/60">#{evt.sequence}</span>
                     <span className="shrink-0 text-orange-700">{evt.type}</span>
                     <span className="text-[#1c1917]/80">
                       {evt.agent || 'evaluation'}
@@ -451,7 +451,7 @@ function TelemetryTile({ label, value, sub }) {
       <CardContent className="p-3.5">
         <div className="text-[11px] font-medium text-[#1c1917]/55">{label}</div>
         <div className="mt-1 font-mono text-lg font-bold text-[#1c1917]">{value}</div>
-        <div className="text-[11px] text-[#1c1917]/45">{sub}</div>
+        <div className="text-[11px] text-[#1c1917]/65">{sub}</div>
       </CardContent>
     </Card>
   );

@@ -26,15 +26,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { formatMonthsAsYears } from '@/lib/utils';
-
-const DARK_TOOLTIP_STYLE = {
-  backgroundColor: '#fff7ed',
-  border: '1px solid rgba(234,154,98,0.45)',
-  borderRadius: '12px',
-  color: '#1c1917',
-  fontSize: '12px',
-};
+import { CHART_TOOLTIP_STYLE, formatMonthsAsYears } from '@/lib/utils';
 
 export function LeaderboardPanel({
   rankingsData,
@@ -207,7 +199,7 @@ export function LeaderboardPanel({
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="relative min-w-[240px] flex-1">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#1c1917]/40" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#1c1917]/60" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -259,11 +251,11 @@ export function LeaderboardPanel({
                     <MovementBadge delta={row.rankMovement} />
                   </div>
                   <div className="mt-1 font-semibold text-[#1c1917]">{row.displayName}</div>
-                  <div className="font-mono text-[10px] text-[#1c1917]/45">{row.candidateId}</div>
+                  <div className="font-mono text-[10px] text-[#1c1917]/65">{row.candidateId}</div>
                 </div>
                 <div className="text-right">
                   <div className="font-mono text-lg font-bold text-emerald-700">{row.score.toFixed(2)}</div>
-                  <div className="text-[10px] text-[#1c1917]/45">out of 100</div>
+                  <div className="text-[10px] text-[#1c1917]/65">out of 100</div>
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-[#1c1917]/75">
@@ -311,7 +303,7 @@ export function LeaderboardPanel({
                     className="cursor-pointer transition-colors hover:bg-[#fff7ed]"
                   >
                     <td className="px-4 py-3.5 font-mono font-bold text-orange-700">#{row.rank}</td>
-                    <td className="px-4 py-3.5 font-mono text-[#1c1917]/45">
+                    <td className="px-4 py-3.5 font-mono text-[#1c1917]/65">
                       {row.previousRank !== null ? `#${row.previousRank}` : '—'}
                     </td>
                     <td className="px-4 py-3.5">
@@ -319,13 +311,13 @@ export function LeaderboardPanel({
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="font-semibold text-[#1c1917]">{row.displayName}</div>
-                      <div className="font-mono text-[10px] text-[#1c1917]/45">{row.candidateId}</div>
+                      <div className="font-mono text-[10px] text-[#1c1917]/65">{row.candidateId}</div>
                     </td>
                     <td className="px-4 py-3.5">
                       <span className="font-mono text-sm font-bold text-[#10b981]">
                         {row.score.toFixed(2)}
                       </span>
-                      <span className="text-[10px] text-[#1c1917]/40"> / 100</span>
+                      <span className="text-[10px] text-[#1c1917]/60"> / 100</span>
                     </td>
                     <td className="px-4 py-3.5 font-mono text-[#1c1917]/85">
                       {row.mandatoryCoverage !== null ? `${row.mandatoryCoverage}%` : 'N/A'}
@@ -335,7 +327,7 @@ export function LeaderboardPanel({
                     </td>
                     <td className="px-4 py-3.5">
                       {row.missingInfoCount === null ? (
-                        <span className="text-[#1c1917]/40">Loading...</span>
+                        <span className="text-[#1c1917]/60">Loading...</span>
                       ) : row.missingInfoCount === 0 ? (
                         <Badge variant="success">0</Badge>
                       ) : (
@@ -385,13 +377,13 @@ export function LeaderboardPanel({
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(217,179,140,0.28)" />
                   <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#57534e' }} angle={-20} textAnchor="end" height={55} />
                   <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#57534e' }} />
-                  <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: 12, color: '#1c1917' }} />
-                  <Bar dataKey="Mandatory" stackId="score" fill="#10b981" />
-                  <Bar dataKey="Experience" stackId="score" fill="#fb923c" />
+                  <Bar dataKey="Mandatory" stackId="score" fill="#0f766e" />
+                  <Bar dataKey="Experience" stackId="score" fill="#ea580c" />
                   <Bar dataKey="Preferred" stackId="score" fill="#f59e0b" />
-                  <Bar dataKey="Projects" stackId="score" fill="#ea580c" />
-                  <Bar dataKey="Education" stackId="score" fill="#94a3b8" />
+                  <Bar dataKey="Projects" stackId="score" fill="#fb923c" />
+                  <Bar dataKey="Education" stackId="score" fill="#a8a29e" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -412,7 +404,7 @@ function SortHeader({ label, field, sortField, onSort }) {
         className="inline-flex items-center gap-1 font-semibold uppercase tracking-wider text-[#1c1917]/65 hover:text-[#1c1917]"
       >
         <span>{label}</span>
-        <ArrowUpDown className={`h-3 w-3 ${active ? 'text-[#ea580c]' : 'text-[#1c1917]/35'}`} />
+        <ArrowUpDown className={`h-3 w-3 ${active ? 'text-[#ea580c]' : 'text-[#1c1917]/55'}`} />
       </button>
     </th>
   );
@@ -420,7 +412,7 @@ function SortHeader({ label, field, sortField, onSort }) {
 
 function MovementBadge({ delta }) {
   if (delta === null || delta === undefined) {
-    return <span className="font-mono text-[#1c1917]/35">—</span>;
+    return <span className="font-mono text-[#1c1917]/55">—</span>;
   }
   if (delta > 0) {
     return (

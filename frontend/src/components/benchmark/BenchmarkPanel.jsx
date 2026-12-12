@@ -14,15 +14,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatDurationMs, formatPercent } from '@/lib/utils';
-
-const DARK_TOOLTIP_STYLE = {
-  backgroundColor: '#fff7ed',
-  border: '1px solid rgba(234,154,98,0.45)',
-  borderRadius: '12px',
-  color: '#1c1917',
-  fontSize: '12px',
-};
+import { CHART_TOOLTIP_STYLE, formatDurationMs, formatPercent } from '@/lib/utils';
 
 export function BenchmarkPanel({
   evaluation,
@@ -142,7 +134,7 @@ export function BenchmarkPanel({
                 <div className="text-[11px] font-medium text-[#1c1917]/55">{m.label}</div>
                 <div
                   className={`mt-1 font-mono text-lg font-bold ${
-                    m.value === 'Not Evaluated' ? 'text-[#1c1917]/40' : 'text-[#10b981]'
+                    m.value === 'Not Evaluated' ? 'text-[#1c1917]/60' : 'text-[#10b981]'
                   }`}
                 >
                   {m.value}
@@ -200,8 +192,8 @@ export function BenchmarkPanel({
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(217,179,140,0.28)" />
                   <XAxis dataKey="agent" tick={{ fontSize: 11, fill: '#57534e' }} />
                   <YAxis tick={{ fontSize: 11, fill: '#57534e' }} />
-                  <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
-                  <Bar dataKey="durationMs" name="Total Agent Duration (ms)" fill="#fb923c" radius={[4, 4, 0, 0]} />
+                  <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                  <Bar dataKey="durationMs" name="Total Agent Duration (ms)" fill="#ea580c" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="inferenceLatencyMs" name="Codex Inference Latency (ms)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -219,10 +211,10 @@ function MetricTile({ icon: Icon, label, value, sub }) {
       <CardContent className="p-4">
         <div className="flex items-center justify-between text-xs font-medium text-[#1c1917]/55">
           <span>{label}</span>
-          <Icon className="h-4 w-4 text-[#1c1917]/40" />
+          <Icon className="h-4 w-4 text-[#1c1917]/60" />
         </div>
         <div className="mt-1.5 font-mono text-xl font-bold text-[#1c1917]">{value}</div>
-        <div className="mt-1 text-[11px] text-[#1c1917]/45">{sub}</div>
+        <div className="mt-1 text-[11px] text-[#1c1917]/65">{sub}</div>
       </CardContent>
     </Card>
   );

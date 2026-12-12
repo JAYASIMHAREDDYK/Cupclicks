@@ -233,14 +233,14 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
       >
         <div className="mx-auto flex max-w-[1180px] items-center px-5 py-20 lg:sticky lg:top-16 lg:min-h-[calc(100svh-64px)] lg:py-12">
           {/* Subtle ambient WebGL orb responding to scroll chapters */}
-          <div className="pointer-events-none absolute inset-0 opacity-30">
+          <div className="pointer-events-none absolute inset-0 opacity-45">
             <OrbShaderCanvas
               particleCount={24000}
-              pointSize={16}
+              pointSize={17}
               panX={activeChapter.orb.panX}
               panY={activeChapter.orb.panY}
               zoom={activeChapter.orb.zoom}
-              glow={0.85}
+              glow={0.95}
             />
           </div>
 
@@ -250,9 +250,16 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
                 <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-orange-700">
                   How the Pipeline Operates
                 </p>
-                <span className="rounded-full border border-orange-200 bg-white/80 px-2.5 py-0.5 font-mono text-[10px] text-[#57534e]">
+                <span className="rounded-full border border-orange-200 bg-white/85 px-2.5 py-0.5 font-mono text-[10px] text-[#57534e]">
                   0{chapterIdx + 1} / 03
                 </span>
+              </div>
+
+              <div className="h-1 w-32 overflow-hidden rounded-full bg-orange-100">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 transition-all duration-300"
+                  style={{ width: `${((chapterIdx + 1) / AGENT_CHAPTERS.length) * 100}%` }}
+                />
               </div>
 
               <h2 className="font-serif text-[clamp(32px,4vw,52px)] font-normal leading-[1.06] tracking-[-0.022em] text-[#1c1917] transition-all duration-300">

@@ -21,14 +21,7 @@ import { JobDescriptionEditor } from '@/components/intake/JobDescriptionEditor';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-
-const DARK_TOOLTIP_STYLE = {
-  backgroundColor: '#fff7ed',
-  border: '1px solid rgba(234,154,98,0.45)',
-  borderRadius: '12px',
-  color: '#1c1917',
-  fontSize: '12px',
-};
+import { CHART_TOOLTIP_STYLE } from '@/lib/utils';
 
 export function DynamicRerankPanel({
   evaluation,
@@ -191,7 +184,7 @@ export function DynamicRerankPanel({
                 {requirementDiff.map((d) => (
                   <div key={d.label} className="grid items-center gap-2 rounded-xl border border-orange-200/75 bg-[#fffaf2] p-3 md:grid-cols-12">
                     <span className="font-semibold text-[#1c1917] md:col-span-3">{d.label}</span>
-                    <span className="text-[#1c1917]/45 line-through md:col-span-4">{d.before}</span>
+                    <span className="text-[#1c1917]/65 line-through md:col-span-4">{d.before}</span>
                     <ArrowRight className="hidden h-3.5 w-3.5 text-[#ea580c] md:col-span-1 md:block" />
                     <span className="font-medium text-orange-700 md:col-span-4">{d.after}</span>
                   </div>
@@ -208,7 +201,7 @@ export function DynamicRerankPanel({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="font-semibold text-[#1c1917]">{row.name}</div>
-                      <div className="font-mono text-[10px] text-[#1c1917]/45">{row.candidateId}</div>
+                      <div className="font-mono text-[10px] text-[#1c1917]/65">{row.candidateId}</div>
                     </div>
                     <Badge variant={row.rankDelta > 0 ? 'success' : row.rankDelta < 0 ? 'destructive' : 'outline'}>
                       {row.rankDelta > 0 ? `+${row.rankDelta}` : row.rankDelta ?? 0} rank
@@ -259,7 +252,7 @@ export function DynamicRerankPanel({
                       <tr key={row.candidateId} className="hover:bg-white/80">
                         <td className="px-4 py-3">
                           <div className="font-semibold text-[#1c1917]">{row.name}</div>
-                          <div className="font-mono text-[10px] text-[#1c1917]/45">{row.candidateId}</div>
+                          <div className="font-mono text-[10px] text-[#1c1917]/65">{row.candidateId}</div>
                         </td>
                         <td className="px-4 py-3 font-mono text-[#1c1917]/60">
                           {row.previousRank !== null ? `#${row.previousRank}` : '—'} (
@@ -291,7 +284,7 @@ export function DynamicRerankPanel({
                                 ? 'text-emerald-700'
                                 : row.scoreDelta < 0
                                 ? 'text-rose-700'
-                                : 'text-[#1c1917]/45'
+                                : 'text-[#1c1917]/65'
                             }
                           >
                             {row.scoreDelta > 0 ? `+${row.scoreDelta.toFixed(2)}` : row.scoreDelta?.toFixed(2)}
@@ -299,7 +292,7 @@ export function DynamicRerankPanel({
                         </td>
                         <td className="px-4 py-3">
                           {row.reasons.length === 0 ? (
-                            <span className="text-[#1c1917]/40">No material change</span>
+                            <span className="text-[#1c1917]/60">No material change</span>
                           ) : (
                             <ul className="space-y-1">
                               {row.reasons.map((rs, i) => (
@@ -335,10 +328,10 @@ export function DynamicRerankPanel({
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(217,179,140,0.28)" />
                     <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#57534e' }} angle={-20} textAnchor="end" height={52} />
                     <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#57534e' }} />
-                    <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
                     <Legend wrapperStyle={{ fontSize: 12, color: '#1c1917' }} />
-                    <Bar dataKey="Previous" name={`v${rankingsData.evaluation.previousVersion}`} fill="rgba(217,179,140,0.45)" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Updated" name={`v${rankingsData.evaluation.version}`} fill="#10b981" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Previous" name={`v${rankingsData.evaluation.previousVersion}`} fill="#d6d3d1" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Updated" name={`v${rankingsData.evaluation.version}`} fill="#ea580c" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

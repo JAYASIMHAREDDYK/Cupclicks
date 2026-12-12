@@ -278,10 +278,10 @@ export function ResumeUploadZone({
                   const stored = uploadedDocuments[idx];
                   return (
                     <tr key={item.id} className="hover:bg-[#fffaf2]">
-                      <td className="px-3 py-2 font-mono text-[#1c1917]/40">{idx + 1}</td>
+                      <td className="px-3 py-2 font-mono text-[#1c1917]/60">{idx + 1}</td>
                       <td className="max-w-[220px] truncate px-3 py-2 font-medium text-[#1c1917]">
                         <span className="inline-flex items-center gap-1.5">
-                          <FileText className="h-3.5 w-3.5 shrink-0 text-[#1c1917]/45" />
+                          <FileText className="h-3.5 w-3.5 shrink-0 text-[#1c1917]/65" />
                           <span className="truncate">{item.file.name}</span>
                         </span>
                       </td>
@@ -308,7 +308,7 @@ export function ResumeUploadZone({
                           onClick={() => removeFile(item.id)}
                           disabled={uploading}
                           aria-label={`Remove ${item.file.name}`}
-                          className="rounded-full p-1.5 text-[#1c1917]/45 transition-colors hover:bg-rose-100 hover:text-rose-700 disabled:opacity-40"
+                          className="rounded-full p-1.5 text-[#1c1917]/65 transition-colors hover:bg-rose-100 hover:text-rose-700 disabled:opacity-40"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

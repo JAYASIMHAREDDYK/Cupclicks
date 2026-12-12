@@ -5,11 +5,11 @@ from uuid import uuid4
 
 from sqlalchemy import (
     JSON, Column, Integer, LargeBinary, MetaData, String, Table,
-    create_engine, delete, event, insert, select, update,
+    create_engine, event, insert, select, update,
 )
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
-from backend.schemas import AGENTS, ScoringWeights
+from backend.schemas import AGENTS, EvaluationVersion, ScoringWeights, WorkflowEvent
 
 metadata = MetaData()
 documents = Table("documents", metadata,
@@ -113,10 +113,12 @@ class Store:
     @staticmethod
     def _version(evaluation_id, job, number, previous, document_ids):
         created = utc_now()
-        return dict(evaluationId=evaluation_id, jobId=job["id"], version=number,
-                    previousVersion=previous["version"] if previous else None, status="queued",
-                    documentIds=document_ids, scoringDate=previous["scoringDate"] if previous else created[:10],
-                    createdAt=created, finishedAt=None, error=None)
+        return EvaluationVersion(
+            evaluationId=evaluation_id, jobId=job["id"], version=number,
+            previousVersion=previous["version"] if previous else None, status="queued",
+            documentIds=document_ids, scoringDate=previous["scoringDate"] if previous else created[:10],
+            createdAt=created, finishedAt=None, error=None,
+        ).model_dump()
 
     def create_version(self, job_id, document_ids):
         with self.write_transaction() as conn:
@@ -173,9 +175,11 @@ class Store:
             selector = (events.c.id == evaluation_id, events.c.version == number)
             latest = conn.scalar(select(events.c.sequence).where(*selector).order_by(events.c.sequence.desc()).limit(1))
             sequence = (latest or 0) + 1
-            item = dict(sequence=sequence, evaluationId=evaluation_id, version=number, at=utc_now(),
-                        type=kind, agent=agent, candidateId=candidate, durationMs=duration,
-                        counts=counts or empty_counts(), error=error)
+            item = WorkflowEvent(
+                sequence=sequence, evaluationId=evaluation_id, version=number, at=utc_now(),
+                type=kind, agent=agent, candidateId=candidate, durationMs=duration,
+                counts=counts or empty_counts(), error=error,
+            ).model_dump()
             conn.execute(insert(events).values(id=evaluation_id, version=number, sequence=sequence, data=item))
             conn.execute(update(versions).where(versions.c.id == evaluation_id,
                          versions.c.number == number).values(state=version))

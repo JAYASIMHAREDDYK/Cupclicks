@@ -14,7 +14,7 @@ from backend.agents.matching import MatchingInput, match
 from backend.agents.ranking import RankingInput, compare_rankings, rank
 from backend.agents.report import ReportInput, report_batch
 from backend.agents.validation import ValidationResult, validate_job, validate_profile
-from backend.schemas import CandidateMatches, CandidateProfile, JobRequirements, Ranking, ScoringWeights
+from backend.schemas import CandidateMatches, CandidateProfile, JobRequirements, Ranking, RankingsResponse, ScoringWeights
 from backend.services.codex_provider import InferenceError
 from backend.services.documents import ResumeText, parse_resume, redact
 from backend.storage import default_metrics, utc_now
@@ -328,10 +328,12 @@ class EvaluationRun:
         previous = self.previous["rankings"] if self.previous else None
         changes = compare_rankings(previous["rankings"], rankings, previous["requirements"], requirements) if previous else []
         self.version.update(status="completed", finishedAt=utc_now())
-        result = dict(evaluation=self.version, requirements=requirements, weights=self.job["weights"],
-                      rankings=rankings, candidateFailures=[self.failures[doc] for doc in sorted(self.failures)],
-                      previousRankings=previous["rankings"] if previous else None,
-                      previousRequirements=previous["requirements"] if previous else None, changes=changes)
+        result = RankingsResponse(
+            evaluation=self.version, requirements=requirements, weights=self.job["weights"],
+            rankings=rankings, candidateFailures=[self.failures[doc] for doc in sorted(self.failures)],
+            previousRankings=previous["rankings"] if previous else None,
+            previousRequirements=previous["requirements"] if previous else None, changes=changes,
+        ).model_dump()
         duration = round((time.monotonic() - self.clock) * 1000)
         self.metrics["durationMs"] = duration
         self._emit("evaluation_completed", duration=duration, results=dict(

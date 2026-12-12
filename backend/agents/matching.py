@@ -55,7 +55,17 @@ def mentions(skill, quote):
         text = re.sub(r"\breact[ .-]+native\b", "", text)
     if query == "structured query language":
         text = re.sub(r"\bno[ .-]+sql\b", "", text)
-    return any(contains(term, text) for term in aliases(skill))
+    for term in aliases(skill):
+        escaped = re.escape(term)
+        positive = re.sub(
+            rf"\b(?:no|without|lacks?)\s+(?:(?:any|prior|practical|hands-on)\s+)?"
+            rf"(?:experience|knowledge|exposure|proficiency)(?:\s+(?:with|in|of|to))?\s+{escaped}(?![\w+#])"
+            rf"|(?<![\w+#]){escaped}\s+(?:was\s+)?not\s+(?:used|known)(?!\w)",
+            "", text,
+        )
+        if contains(term, positive):
+            return True
+    return False
 
 
 def periods_union(periods):
@@ -210,13 +220,20 @@ async def match(item: MatchingInput, embeddings, infer) -> CandidateMatches:
                 target.update(status="verified", evidenceIds=refs)
 
     periods = []
+    undated = []
     for role, assessment in zip(profile["employment"], employment, strict=True):
         if assessment["relevance"] == "relevant":
             period = employment_interval(role, item.scoring_date)
             if period is not None:
                 assessment["creditedMonths"] = min(1200, period[1] - period[0])
                 periods.append(period)
+            elif role["durationMonths"] is not None:
+                assessment["creditedMonths"] = role["durationMonths"]
+                undated.append(role["durationMonths"])
     months = periods_union(periods)
+    if undated:
+        # The maximum is a lower bound when undated roles could overlap all dated roles.
+        months = max(months or 0, max(undated))
     if months is None and employment and all(role["relevance"] == "irrelevant" for role in employment):
         months = 0
     return CandidateMatches(skills=skills, employment=employment, relevantExperienceMonths=months,

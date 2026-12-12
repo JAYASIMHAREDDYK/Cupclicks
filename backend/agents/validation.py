@@ -1,7 +1,6 @@
 """Verify source quotes and factual claims before publishing a profile."""
 
 from dataclasses import dataclass
-from datetime import date
 import re
 import unicodedata
 
@@ -67,6 +66,15 @@ def month_number(value, late=False):
     return int(parts[0]) * 12 + month - 1
 
 
+
+DURATION = re.compile(r"(\d+(?:\.\d+)?)\s*\+?\s*[- ]?\s*(years?|yrs?|months?|mos?)\b")
+
+
+def stated_durations(text):
+    return {round(float(number) * (12 if unit.startswith("y") else 1))
+            for number, unit in DURATION.findall(normalize(text))}
+
+
 def employment_interval(record, scoring_date):
     start, end = record["startDate"], record["endDate"]
     if start is None or (end is None and record["ongoing"] is not True):
@@ -110,6 +118,8 @@ class ValidationResult:
 
 
 async def validate_profile(profile, pages, scoring_date, infer) -> ValidationResult:
+    from backend.agents.matching import mentions
+
     data = profile.model_dump()
     verified = evidence_map(data["evidence"], pages, "resume")
     issues = []
@@ -137,7 +147,7 @@ async def validate_profile(profile, pages, scoring_date, infer) -> ValidationRes
             quote = " ".join(verified[ref]["quote"] for ref in refs)
             for key in fact_fields:
                 value = item[key]
-                if value is None or contains(value, quote):
+                if value is None or (mentions(value, quote) if group == "skills" else contains(value, quote)):
                     continue
                 # Only verbatim source descriptions can reach matching after review.
                 if key == "description" and len(value) >= 12 and ratio(normalize(value), normalize(quote)) >= 74:
@@ -163,13 +173,16 @@ async def validate_profile(profile, pages, scoring_date, infer) -> ValidationRes
                 interval = employment_interval(item, scoring_date)
                 calculated = interval[1] - interval[0] if interval is not None else None
                 old = item["durationMonths"]
-                if old is not None and (calculated is None or abs(old - calculated) > 1) and item["ongoing"] is not True:
-                    issue(f"{path}/durationMonths", "invalid_duration", "Duration could not be verified from dated evidence.", refs)
-                item["durationMonths"] = calculated
+                explicit = old in stated_durations(quote) and not (start and end)
+                if old is not None and (calculated is None and not explicit or
+                                        calculated is not None and abs(old - calculated) > 1) and item["ongoing"] is not True:
+                    issue(f"{path}/durationMonths", "invalid_duration",
+                          "Duration could not be verified from source evidence.", refs)
+                item["durationMonths"] = min(calculated, 1200) if calculated is not None else old if explicit else None
                 if item["startDate"] is None or (item["endDate"] is None and not item["ongoing"]):
                     flag(f"{path}/dates", "incomplete")
             if "skills" in item:
-                item["skills"] = list(dict.fromkeys(skill for skill in item["skills"] if contains(skill, quote)))
+                item["skills"] = list(dict.fromkeys(skill for skill in item["skills"] if mentions(skill, quote)))
             if all(item[key] is None for key in PRIMARY[group]):
                 continue
             records.append(item)
@@ -245,8 +258,7 @@ def validate_job(requirements, source):
         allowed = set()
         if item:
             quote = " ".join(verified[ref]["quote"] for ref in item["evidenceIds"])
-            for number, unit in re.findall(r"(\d+(?:\.\d+)?)\s*\+?\s*[- ]?\s*(years?|yrs?|months?|mos?)\b", normalize(quote)):
-                allowed.add(round(float(number) * (12 if unit.startswith("y") else 1)))
+            allowed.update(stated_durations(quote))
             for first, _, unit in re.findall(r"(\d+)\s*(?:–|—|-|to)\s*(\d+)\s*(years?|months?)\b", normalize(quote)):
                 allowed.add(int(first) * (12 if unit.startswith("y") else 1))
         data["relevantExperience"] = dict(minimumMonths=exp["minimumMonths"], requirement=item) if (

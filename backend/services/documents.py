@@ -121,7 +121,10 @@ def parse_resume(filename, data):
                       "architect", "consultant", "specialist", "resume", "curriculum", "vitae"}
         if (2 <= len(words) <= 4 and all(word.replace("-", "").replace("'", "").replace(".", "").isalpha() for word in words)
                 and not title_word.intersection(word.casefold() for word in words)
-                and (all(word[0].isupper() for word in words) and any(EMAIL.search(line) for line in header[1:]))):
+                and all(word[0].isupper() for word in words)
+                and any(EMAIL.search(line) or re.search(
+                    r"^(?:skills|profile|professional summary|summary|experience|education)\b", line, re.I,
+                ) for line in header[1:])):
             name = header[0]
     for page in pages:
         if name:

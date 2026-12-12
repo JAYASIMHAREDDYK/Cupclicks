@@ -97,8 +97,11 @@ def compare_rankings(previous, current, previous_requirements, current_requireme
                 kind = ("requirement_changed" if set(prior_ids) != set(updated_ids)
                         else "evidence_match_changed" if prior["rawFraction"] != updated["rawFraction"]
                         else "weight_changed")
-                reasons.append(dict(category=category, kind=kind,
-                                    summary=f'Category contribution changed from {prior["points"]:.2f} to {updated["points"]:.2f}.',
+                if prior["points"] == updated["points"]:
+                    summary = f'The category contribution remained {updated["points"]:.2f} points.'
+                else:
+                    summary = f'Category contribution changed from {prior["points"]:.2f} to {updated["points"]:.2f} points.'
+                reasons.append(dict(category=category, kind=kind, summary=summary,
                                     candidateEvidenceIds=evidence, previousRequirementIds=prior_ids,
                                     currentRequirementIds=updated_ids))
             if old_rank != new_rank and not reasons:

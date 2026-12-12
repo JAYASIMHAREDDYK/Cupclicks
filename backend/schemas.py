@@ -287,3 +287,87 @@ class Report(Record):
     narrativeSource: Literal["codex", "deterministic_fallback"]
     narrativeFailure: RuntimeFailure | None
     generatedAt: str
+
+
+Agent = Literal["resume_extraction", "job_description", "validation", "skill_matching", "ranking", "report"]
+EvaluationStatus = Literal["queued", "running", "completed", "failed"]
+VersionNumber = Annotated[int, Field(ge=1)]
+CandidateCount = Annotated[int, Field(ge=0, le=20)]
+Nonnegative = Annotated[int, Field(ge=0)]
+
+
+class EvaluationVersion(Record):
+    evaluationId: Id
+    jobId: Id
+    version: VersionNumber
+    previousVersion: VersionNumber | None
+    status: EvaluationStatus
+    documentIds: list[Id] = Field(min_length=1, max_length=20)
+    scoringDate: str
+    createdAt: str
+    finishedAt: str | None
+    error: RuntimeFailure | None
+
+
+class AgentCounts(Record):
+    processedCandidates: CandidateCount
+    totalCandidates: CandidateCount
+    inferenceCalls: Nonnegative
+    inferenceCacheHits: Nonnegative
+    profileCacheHits: Nonnegative
+    inferenceLatencyMs: Nonnegative
+
+
+class WorkflowEvent(Record):
+    sequence: VersionNumber
+    evaluationId: Id
+    version: VersionNumber
+    at: str
+    type: Literal[
+        "evaluation_started", "agent_started", "agent_progress", "agent_cache_hit",
+        "agent_retry", "agent_completed", "agent_failed", "evaluation_completed", "evaluation_failed",
+    ]
+    agent: Agent | None
+    candidateId: Id | None
+    durationMs: Nonnegative | None
+    counts: AgentCounts
+    error: RuntimeFailure | None
+
+
+class CandidateFailure(Record):
+    candidateId: Id
+    documentId: Id
+    agent: Agent
+    error: RuntimeFailure
+
+
+class RankChangeReason(Record):
+    category: Literal["mandatorySkills", "relevantExperience", "preferredSkills", "relevantProjects", "education"] | None
+    kind: Literal["requirement_changed", "evidence_match_changed", "weight_changed",
+                  "rank_order_changed", "candidate_availability_changed"]
+    summary: str
+    candidateEvidenceIds: list[Id]
+    previousRequirementIds: list[Id]
+    currentRequirementIds: list[Id]
+
+
+class RankChange(Record):
+    candidateId: Id
+    previousRank: VersionNumber | None
+    currentRank: VersionNumber | None
+    previousScore: Weight | None
+    currentScore: Weight | None
+    rankDelta: Annotated[int, Field(ge=-19, le=19)] | None
+    scoreDelta: Annotated[float, Field(ge=-100, le=100)] | None
+    reasons: list[RankChangeReason]
+
+
+class RankingsResponse(Record):
+    evaluation: EvaluationVersion
+    requirements: JobRequirements
+    weights: ScoringWeights
+    rankings: list[Ranking]
+    candidateFailures: list[CandidateFailure]
+    previousRankings: list[Ranking] | None
+    previousRequirements: JobRequirements | None
+    changes: list[RankChange]

@@ -19,7 +19,7 @@ T = TypeVar("T", bound=BaseModel)
 TOOL_FEATURES = (
     "shell_tool", "unified_exec", "apps", "plugins", "hooks", "browser_use",
     "browser_use_external", "computer_use", "multi_agent", "multi_agent_v2",
-    "image_generation", "memories", "artifact", "auth_elicitation",
+    "image_generation", "memories", "artifact", "auth_elicitation", "code_mode", "tool_search",
 )
 PASSIVE_ITEMS = {"agent_message", "reasoning", "error"}
 
@@ -111,8 +111,6 @@ class CodexInferenceProvider:
             code, version, _ = await self._run(["--version"], cwd, b"", 10)
             if code or not version.startswith("codex-cli "):
                 raise InferenceError("cli_unavailable", "Could not determine the installed Codex CLI version.")
-            if version.strip() != "codex-cli 0.172.0":
-                raise InferenceError("isolation_unverified", "This Codex CLI version has not been verified for tool isolation.")
             code, output, error = await self._run(["login", "status"], cwd, b"", 15)
             authenticated = code == 0 and "logged in" in (output + error).casefold()
             return version.strip().removeprefix("codex-cli "), authenticated
@@ -123,7 +121,9 @@ class CodexInferenceProvider:
                 return
             self.probe_latency = None
             try:
-                _, authenticated = await self.installation()
+                version, authenticated = await self.installation()
+                if version != "0.172.0":
+                    raise InferenceError("isolation_unverified", "This Codex CLI version has not been verified for tool isolation.")
                 if not authenticated:
                     raise InferenceError("authentication_failed", "Run the official Codex login command.")
                 with tempfile.TemporaryDirectory(prefix="hiregraph-isolation-") as directory:
@@ -157,7 +157,7 @@ class CodexInferenceProvider:
                 "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only",
                 "--cd", cwd, "--json", "--output-schema", str(schema),
                 "--output-last-message", str(output), "-c", 'web_search="disabled"',
-                "-c", "mcp_servers={}",
+                "-c", "mcp_servers={}", "-c", 'shell_environment_policy.inherit="none"',
             ]
             for feature in TOOL_FEATURES:
                 args.extend(("--disable", feature))
@@ -220,6 +220,8 @@ class CodexInferenceProvider:
         for attempt in range(self.retries + 1):
             try:
                 async with self.semaphore:
+                    if self.probe_error:
+                        raise self.probe_error
                     start = time.monotonic()
                     will_retry = False
                     try:

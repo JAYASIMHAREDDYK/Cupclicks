@@ -6,7 +6,7 @@ from pathlib import PurePath
 import re
 from zipfile import BadZipFile, ZipFile
 
-import fitz
+import pymupdf
 from docx import Document
 
 from backend.services.codex_provider import InferenceError
@@ -69,7 +69,7 @@ def redact(text, *, personal=True):
 
 
 def _parse_pdf(data):
-    with fitz.open(stream=data, filetype="pdf") as document:
+    with pymupdf.open(stream=data, filetype="pdf") as document:
         if document.needs_pass or len(document) > MAX_PAGES:
             raise InferenceError("document_parse_failed", "Encrypted PDFs and PDFs over 30 pages are unsupported.")
         for index, page in enumerate(document, start=1):

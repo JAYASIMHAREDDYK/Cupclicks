@@ -23,10 +23,10 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 const DARK_TOOLTIP_STYLE = {
-  backgroundColor: '#0a1020',
-  border: '1px solid rgba(255,255,255,0.16)',
+  backgroundColor: '#fff7ed',
+  border: '1px solid rgba(234,154,98,0.45)',
   borderRadius: '12px',
-  color: '#f1f5fb',
+  color: '#1c1917',
   fontSize: '12px',
 };
 
@@ -114,11 +114,11 @@ export function DynamicRerankPanel({
     return (
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.04]">
-            <GitCompare className="h-6 w-6 text-[#f1f5fb]/50" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-orange-200 bg-[#fff7ed]">
+            <GitCompare className="h-6 w-6 text-[#1c1917]/50" />
           </div>
-          <h2 className="mt-4 font-serif text-2xl italic text-[#f1f5fb]">Complete an Initial Evaluation First</h2>
-          <p className="mt-2 max-w-md text-xs text-[#f1f5fb]/60">
+          <h2 className="mt-4 font-serif text-2xl italic text-[#1c1917]">Complete an Initial Evaluation First</h2>
+          <p className="mt-2 max-w-md text-xs text-[#1c1917]/60">
             Dynamic reranking reuses validated candidate profiles and embeddings from SQLite without reparsing or re-uploading resumes.
           </p>
         </CardContent>
@@ -130,20 +130,20 @@ export function DynamicRerankPanel({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#38bdf8]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#ea580c]">
             Versioned Reranking
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#f1f5fb]">
-            Dynamic JD <span className="font-serif italic font-normal text-[#bae6fd]">Reranking & Diff</span>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#1c1917]">
+            Dynamic JD <span className="font-serif italic font-normal text-orange-700">Reranking & Diff</span>
           </h1>
-          <p className="mt-1 text-xs text-[#f1f5fb]/60">
-            Modify requirements or weights for <span className="font-mono text-[#f1f5fb]">{evaluation.evaluationId}</span> without re-uploading resumes.
+          <p className="mt-1 text-xs text-[#1c1917]/60">
+            Modify requirements or weights for <span className="font-mono text-[#1c1917]">{evaluation.evaluationId}</span> without re-uploading resumes.
           </p>
         </div>
 
         {versionsHistory.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-[#f1f5fb]/60">Inspect Version:</span>
+            <span className="text-xs font-medium text-[#1c1917]/60">Inspect Version:</span>
             {versionsHistory.map((v) => (
               <button
                 key={v.version}
@@ -152,7 +152,7 @@ export function DynamicRerankPanel({
                 className={`rounded-full border px-3 py-1 font-mono text-xs transition-colors ${
                   selectedVersion === v.version
                     ? 'hg-paper-pill border-transparent font-semibold'
-                    : 'border-white/15 bg-white/[0.04] text-[#f1f5fb]/75 hover:bg-white/[0.08]'
+                    : 'border-orange-200 bg-[#fff7ed] text-[#1c1917]/75 hover:bg-[#ffedd5]'
                 }`}
               >
                 v{v.version}
@@ -189,11 +189,11 @@ export function DynamicRerankPanel({
               </CardHeader>
               <CardContent className="space-y-2 text-xs">
                 {requirementDiff.map((d) => (
-                  <div key={d.label} className="grid items-center gap-2 rounded-xl border border-sky-200/12 bg-white/[0.03] p-3 md:grid-cols-12">
-                    <span className="font-semibold text-[#f1f5fb] md:col-span-3">{d.label}</span>
-                    <span className="text-[#f1f5fb]/45 line-through md:col-span-4">{d.before}</span>
-                    <ArrowRight className="hidden h-3.5 w-3.5 text-[#38bdf8] md:col-span-1 md:block" />
-                    <span className="font-medium text-sky-300 md:col-span-4">{d.after}</span>
+                  <div key={d.label} className="grid items-center gap-2 rounded-xl border border-orange-200/75 bg-[#fffaf2] p-3 md:grid-cols-12">
+                    <span className="font-semibold text-[#1c1917] md:col-span-3">{d.label}</span>
+                    <span className="text-[#1c1917]/45 line-through md:col-span-4">{d.before}</span>
+                    <ArrowRight className="hidden h-3.5 w-3.5 text-[#ea580c] md:col-span-1 md:block" />
+                    <span className="font-medium text-orange-700 md:col-span-4">{d.after}</span>
                   </div>
                 ))}
               </CardContent>
@@ -212,7 +212,7 @@ export function DynamicRerankPanel({
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-y border-sky-200/12 bg-white/[0.03] text-[11px] uppercase tracking-wider text-[#f1f5fb]/55">
+                  <thead className="border-y border-orange-200/75 bg-[#fffaf2] text-[11px] uppercase tracking-wider text-[#1c1917]/55">
                     <tr>
                       <th className="px-4 py-2.5">Candidate</th>
                       <th className="px-4 py-2.5">Original Rank</th>
@@ -222,18 +222,18 @@ export function DynamicRerankPanel({
                       <th className="px-4 py-2.5">Evidence-Based Movement Reasons</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.06]">
+                  <tbody className="divide-y divide-orange-100">
                     {comparisonRows.map((row) => (
-                      <tr key={row.candidateId} className="hover:bg-white/[0.02]">
+                      <tr key={row.candidateId} className="hover:bg-white/80">
                         <td className="px-4 py-3">
-                          <div className="font-semibold text-[#f1f5fb]">{row.name}</div>
-                          <div className="font-mono text-[10px] text-[#f1f5fb]/45">{row.candidateId}</div>
+                          <div className="font-semibold text-[#1c1917]">{row.name}</div>
+                          <div className="font-mono text-[10px] text-[#1c1917]/45">{row.candidateId}</div>
                         </td>
-                        <td className="px-4 py-3 font-mono text-[#f1f5fb]/60">
+                        <td className="px-4 py-3 font-mono text-[#1c1917]/60">
                           {row.previousRank !== null ? `#${row.previousRank}` : '—'} (
                           {row.previousScore !== null ? row.previousScore.toFixed(2) : '—'})
                         </td>
-                        <td className="px-4 py-3 font-mono font-bold text-[#bae6fd]">
+                        <td className="px-4 py-3 font-mono font-bold text-orange-700">
                           #{row.newRank} ({row.newScore.toFixed(2)})
                         </td>
                         <td className="px-4 py-3">
@@ -256,10 +256,10 @@ export function DynamicRerankPanel({
                           <span
                             className={
                               row.scoreDelta > 0
-                                ? 'text-emerald-300'
+                                ? 'text-emerald-700'
                                 : row.scoreDelta < 0
-                                ? 'text-rose-300'
-                                : 'text-[#f1f5fb]/45'
+                                ? 'text-rose-700'
+                                : 'text-[#1c1917]/45'
                             }
                           >
                             {row.scoreDelta > 0 ? `+${row.scoreDelta.toFixed(2)}` : row.scoreDelta?.toFixed(2)}
@@ -267,11 +267,11 @@ export function DynamicRerankPanel({
                         </td>
                         <td className="px-4 py-3">
                           {row.reasons.length === 0 ? (
-                            <span className="text-[#f1f5fb]/40">No material change</span>
+                            <span className="text-[#1c1917]/40">No material change</span>
                           ) : (
                             <ul className="space-y-1">
                               {row.reasons.map((rs, i) => (
-                                <li key={i} className="text-[11px] text-[#f1f5fb]/80">
+                                <li key={i} className="text-[11px] text-[#1c1917]/80">
                                   <Badge variant="outline" className="mr-1.5 text-[10px]">
                                     {rs.kind}
                                   </Badge>
@@ -292,7 +292,7 @@ export function DynamicRerankPanel({
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-sm">
-                <RefreshCw className="h-4 w-4 text-[#38bdf8]" />
+                <RefreshCw className="h-4 w-4 text-[#ea580c]" />
                 Score Shift Visualization
               </CardTitle>
             </CardHeader>
@@ -300,13 +300,13 @@ export function DynamicRerankPanel({
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 10, right: 16, left: 0, bottom: 28 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(226,235,248,0.08)" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'rgba(226,235,248,0.65)' }} angle={-20} textAnchor="end" height={52} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: 'rgba(226,235,248,0.65)' }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(217,179,140,0.28)" />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#57534e' }} angle={-20} textAnchor="end" height={52} />
+                    <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#57534e' }} />
                     <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
-                    <Legend wrapperStyle={{ fontSize: 12, color: '#f1f5fb' }} />
-                    <Bar dataKey="Previous" name={`v${rankingsData.evaluation.previousVersion}`} fill="rgba(226,235,248,0.28)" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Updated" name={`v${rankingsData.evaluation.version}`} fill="#2dd4bf" radius={[4, 4, 0, 0]} />
+                    <Legend wrapperStyle={{ fontSize: 12, color: '#1c1917' }} />
+                    <Bar dataKey="Previous" name={`v${rankingsData.evaluation.previousVersion}`} fill="rgba(217,179,140,0.45)" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Updated" name={`v${rankingsData.evaluation.version}`} fill="#10b981" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

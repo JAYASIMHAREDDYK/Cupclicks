@@ -7,11 +7,11 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: 'border-sky-200/15 bg-sky-300/[0.05] text-[#f1f5fb]',
-        info: 'border-sky-300/30 bg-sky-400/12 text-sky-100',
-        success: 'border-teal-300/30 bg-teal-400/12 text-teal-100',
-        warning: 'border-amber-300/30 bg-amber-400/12 text-amber-100',
-        destructive: 'border-rose-400/35 bg-rose-500/14 text-rose-100',
+        default: 'border-orange-200/80 bg-white/90 text-[#1c1917]',
+        info: 'border-orange-300/80 bg-[#fff7ed] text-[#431407]',
+        success: 'border-emerald-300 bg-emerald-50/90 text-emerald-950',
+        warning: 'border-amber-300 bg-[#fefce8] text-amber-950',
+        destructive: 'border-rose-300 bg-rose-50/95 text-rose-950',
       },
     },
     defaultVariants: {
@@ -29,5 +29,5 @@ export function AlertTitle({ className, ...props }) {
 }
 
 export function AlertDescription({ className, ...props }) {
-  return <div className={cn('text-xs leading-relaxed opacity-85', className)} {...props} />;
+  return <div className={cn('text-xs leading-relaxed opacity-90', className)} {...props} />;
 }

@@ -395,7 +395,7 @@ export default function App() {
       : null;
 
   return (
-    <div className="flex min-h-screen flex-col text-[#f1f5fb]">
+    <div className="flex min-h-screen flex-col text-[#1c1917]">
       <TopStatusBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -434,16 +434,16 @@ export default function App() {
         {activeTab === 'intake' && (
           <div className="space-y-6">
             <div className="py-2">
-              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-sky-300">
+              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-orange-700">
                 Multi-Agent Resume Intelligence
               </p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-[-0.025em] text-[#f1f5fb] sm:text-4xl">
+              <h1 className="mt-2 text-3xl font-semibold tracking-[-0.025em] text-[#1c1917] sm:text-4xl">
                 Screen resumes with evidence,{' '}
-                <span className="bg-gradient-to-r from-sky-200 to-teal-200 bg-clip-text font-serif italic font-normal text-transparent">
+                <span className="bg-gradient-to-r from-amber-600 via-orange-500 to-rose-400 bg-clip-text font-serif italic font-normal text-transparent">
                   like never before.
                 </span>
               </h1>
-              <p className="mt-2 max-w-2xl text-sm text-[#cbd9ee]/70">
+              <p className="mt-2 max-w-2xl text-sm text-[#57534e]">
                 Upload 10–20 candidate resumes and configure job requirements to run six specialised LangGraph &amp; Codex CLI agents—surfacing verified quotes, missing information, and reproducible rankings.
               </p>
             </div>
@@ -568,7 +568,7 @@ export default function App() {
       </main>
       )}
 
-      <footer className="border-t border-sky-200/10 py-5 text-center text-[11px] text-[#cbd9ee]/45">
+      <footer className="border-t border-orange-200/70 bg-[#fffaf0]/80 py-5 text-center text-[11px] text-[#78716c]">
         <span>hiregraph ai · evidence-backed decision support · hiring decisions remain with people</span>
       </footer>
     </div>

@@ -119,7 +119,7 @@ export function ResumeUploadZone({
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
           <CardTitle className="flex items-center gap-2 text-base">
-            <span className="font-mono text-xs text-[#38bdf8]">01</span>
+            <span className="font-mono text-xs text-[#ea580c]">01</span>
             <span>Bulk Resume Intake</span>
           </CardTitle>
           <CardDescription>
@@ -158,20 +158,20 @@ export function ResumeUploadZone({
           }}
           className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-9 text-center transition-all ${
             dragActive
-              ? 'border-[#bae6fd] bg-[#bae6fd]/[0.08]'
-              : 'border-white/20 bg-white/[0.02] hover:border-white/35 hover:bg-white/[0.04]'
+              ? 'border-orange-400 bg-[#fed7aa]/[0.08]'
+              : 'border-orange-200 bg-white/80 hover:border-orange-300 hover:bg-[#fff7ed]'
           } ${disabled || uploading ? 'pointer-events-none opacity-55' : ''}`}
         >
-          <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06]">
-            <UploadCloud className="h-5 w-5 text-[#bae6fd]" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-full border border-orange-200 bg-[#ffedd5]">
+            <UploadCloud className="h-5 w-5 text-orange-700" />
           </div>
-          <p className="mt-3 text-sm font-medium text-[#f1f5fb]">
+          <p className="mt-3 text-sm font-medium text-[#1c1917]">
             Drop resume batch here, or{' '}
-            <span className="font-serif italic text-[#bae6fd] underline decoration-white/30 underline-offset-4">
+            <span className="font-serif italic text-orange-700 underline decoration-white/30 underline-offset-4">
               browse files
             </span>
           </p>
-          <p className="mt-1 text-xs text-[#f1f5fb]/55">
+          <p className="mt-1 text-xs text-[#1c1917]/55">
             Accepts .pdf, .docx, .txt · Atomic batch upload via POST /api/resumes/upload
           </p>
           <input
@@ -189,10 +189,10 @@ export function ResumeUploadZone({
         </div>
 
         {uploading && (
-          <div className="space-y-1.5 rounded-xl border border-sky-200/12 bg-white/[0.03] p-3">
-            <div className="flex items-center justify-between text-xs font-medium text-[#f1f5fb]">
+          <div className="space-y-1.5 rounded-xl border border-orange-200/75 bg-[#fffaf2] p-3">
+            <div className="flex items-center justify-between text-xs font-medium text-[#1c1917]">
               <span>Uploading {files.length} resumes to backend...</span>
-              <span className="font-mono text-[#38bdf8]">{uploadProgress}%</span>
+              <span className="font-mono text-[#ea580c]">{uploadProgress}%</span>
             </div>
             <Progress value={uploadProgress} />
           </div>
@@ -259,9 +259,9 @@ export function ResumeUploadZone({
         )}
 
         {files.length > 0 && (
-          <div className="max-h-72 overflow-y-auto rounded-xl border border-sky-200/12 bg-[#070c18]/90">
+          <div className="max-h-72 overflow-y-auto rounded-xl border border-orange-200/75 bg-[#fffdf9]/90">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 border-b border-sky-200/12 bg-[#0a1020] text-[11px] uppercase tracking-wider text-[#f1f5fb]/55">
+              <thead className="sticky top-0 border-b border-orange-200/75 bg-[#fff7ed] text-[11px] uppercase tracking-wider text-[#1c1917]/55">
                 <tr>
                   <th className="px-3 py-2.5">#</th>
                   <th className="px-3 py-2.5">Filename</th>
@@ -271,17 +271,17 @@ export function ResumeUploadZone({
                   <th className="px-3 py-2.5 text-right">Remove</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.06]">
+              <tbody className="divide-y divide-orange-100">
                 {files.map((item, idx) => {
                   const ext = getExtension(item.file.name).replace('.', '').toUpperCase();
                   const isDupe = duplicateNames.has(item.id);
                   const stored = uploadedDocuments[idx];
                   return (
-                    <tr key={item.id} className="hover:bg-white/[0.03]">
-                      <td className="px-3 py-2 font-mono text-[#f1f5fb]/40">{idx + 1}</td>
-                      <td className="max-w-[220px] truncate px-3 py-2 font-medium text-[#f1f5fb]">
+                    <tr key={item.id} className="hover:bg-[#fffaf2]">
+                      <td className="px-3 py-2 font-mono text-[#1c1917]/40">{idx + 1}</td>
+                      <td className="max-w-[220px] truncate px-3 py-2 font-medium text-[#1c1917]">
                         <span className="inline-flex items-center gap-1.5">
-                          <FileText className="h-3.5 w-3.5 shrink-0 text-[#f1f5fb]/45" />
+                          <FileText className="h-3.5 w-3.5 shrink-0 text-[#1c1917]/45" />
                           <span className="truncate">{item.file.name}</span>
                         </span>
                       </td>
@@ -290,7 +290,7 @@ export function ResumeUploadZone({
                           {ext}
                         </Badge>
                       </td>
-                      <td className="px-3 py-2 font-mono text-[#f1f5fb]/55">
+                      <td className="px-3 py-2 font-mono text-[#1c1917]/55">
                         {formatBytes(item.file.size)}
                       </td>
                       <td className="px-3 py-2">
@@ -308,7 +308,7 @@ export function ResumeUploadZone({
                           onClick={() => removeFile(item.id)}
                           disabled={uploading}
                           aria-label={`Remove ${item.file.name}`}
-                          className="rounded-full p-1.5 text-[#f1f5fb]/45 transition-colors hover:bg-rose-500/15 hover:text-rose-300 disabled:opacity-40"
+                          className="rounded-full p-1.5 text-[#1c1917]/45 transition-colors hover:bg-rose-100 hover:text-rose-700 disabled:opacity-40"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

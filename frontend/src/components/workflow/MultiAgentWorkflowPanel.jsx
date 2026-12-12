@@ -22,39 +22,39 @@ import { cn, formatDurationMs } from '@/lib/utils';
 
 const STATUS_STYLES = {
   pending: {
-    border: 'border-sky-200/12 bg-white/[0.02]',
+    border: 'border-orange-200/75 bg-white/80',
     badge: 'secondary',
     label: 'Pending',
     icon: Clock,
-    iconClass: 'text-[#f1f5fb]/45',
+    iconClass: 'text-[#1c1917]/45',
   },
   running: {
-    border: 'border-sky-300/40 bg-sky-400/[0.07] ring-2 ring-sky-400/20',
+    border: 'border-orange-400 bg-[#fef9c3]/70 ring-2 ring-orange-300/50',
     badge: 'info',
     label: 'Running',
     icon: Loader2,
-    iconClass: 'animate-spin text-sky-300',
+    iconClass: 'animate-spin text-orange-700',
   },
   completed: {
-    border: 'border-emerald-400/35 bg-emerald-400/[0.06]',
+    border: 'border-emerald-300 bg-emerald-50/80',
     badge: 'success',
     label: 'Completed',
     icon: CheckCircle2,
-    iconClass: 'text-emerald-300',
+    iconClass: 'text-emerald-700',
   },
   failed: {
-    border: 'border-rose-400/40 bg-rose-500/[0.08]',
+    border: 'border-rose-300 bg-rose-50/90',
     badge: 'destructive',
     label: 'Failed',
     icon: XCircle,
-    iconClass: 'text-rose-300',
+    iconClass: 'text-rose-700',
   },
   skipped: {
-    border: 'border-sky-200/12 bg-white/[0.02]',
+    border: 'border-orange-200/75 bg-white/80',
     badge: 'outline',
     label: 'Skipped',
     icon: Clock,
-    iconClass: 'text-[#f1f5fb]/40',
+    iconClass: 'text-[#1c1917]/40',
   },
 };
 
@@ -113,11 +113,11 @@ export function MultiAgentWorkflowPanel({
     return (
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.04]">
-            <Cpu className="h-6 w-6 text-[#f1f5fb]/50" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-orange-200 bg-[#fff7ed]">
+            <Cpu className="h-6 w-6 text-[#1c1917]/50" />
           </div>
-          <h2 className="mt-4 font-serif text-2xl italic text-[#f1f5fb]">No Active Workflow Execution</h2>
-          <p className="mt-2 max-w-md text-xs text-[#f1f5fb]/60">
+          <h2 className="mt-4 font-serif text-2xl italic text-[#1c1917]">No Active Workflow Execution</h2>
+          <p className="mt-2 max-w-md text-xs text-[#1c1917]/60">
             Upload a resume batch and submit a job description in Intake & JD to stream real LangGraph and OpenAI Codex CLI execution events.
           </p>
         </CardContent>
@@ -129,14 +129,14 @@ export function MultiAgentWorkflowPanel({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#38bdf8]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#ea580c]">
             LangGraph Orchestration
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#f1f5fb]">
-            Six-Agent <span className="font-serif italic font-normal text-[#bae6fd]">Execution Stream</span>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#1c1917]">
+            Six-Agent <span className="font-serif italic font-normal text-orange-700">Execution Stream</span>
           </h1>
-          <p className="mt-1 text-xs text-[#f1f5fb]/60">
-            Real-time SSE telemetry for <span className="font-mono text-[#f1f5fb]">{evaluation.evaluationId}</span> (v{evaluation.version}). Hidden model reasoning is never exposed.
+          <p className="mt-1 text-xs text-[#1c1917]/60">
+            Real-time SSE telemetry for <span className="font-mono text-[#1c1917]">{evaluation.evaluationId}</span> (v{evaluation.version}). Hidden model reasoning is never exposed.
           </p>
         </div>
 
@@ -205,7 +205,7 @@ export function MultiAgentWorkflowPanel({
         <CardContent>
           <div className="grid gap-4 lg:grid-cols-5">
             <div className="space-y-3 lg:col-span-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#f1f5fb]/45">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/45">
                 Parallel Entry
               </div>
               <AgentNodeCard
@@ -223,7 +223,7 @@ export function MultiAgentWorkflowPanel({
             </div>
 
             <div className="flex flex-col justify-center space-y-2 lg:col-span-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#f1f5fb]/45">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/45">
                 Join & Retry Gate
               </div>
               <AgentNodeCard
@@ -232,7 +232,7 @@ export function MultiAgentWorkflowPanel({
                 selected={selectedAgentId === 'validation'}
                 onClick={() => setSelectedAgentId('validation')}
               />
-              <div className="flex items-center gap-1.5 rounded-xl border border-dashed border-amber-300/30 bg-amber-300/[0.08] px-2.5 py-1.5 text-[11px] text-amber-200">
+              <div className="flex items-center gap-1.5 rounded-xl border border-dashed border-amber-300 bg-[#fefce8] px-2.5 py-1.5 text-[11px] text-amber-800">
                 <RotateCw className="h-3 w-3 shrink-0" />
                 <span>
                   Conditional retry → Extraction ({agentStates.resume_extraction?.retries || 0} triggered)
@@ -241,7 +241,7 @@ export function MultiAgentWorkflowPanel({
             </div>
 
             <div className="flex flex-col justify-center space-y-2 lg:col-span-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#f1f5fb]/45">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/45">
                 Contextual Matching
               </div>
               <AgentNodeCard
@@ -253,7 +253,7 @@ export function MultiAgentWorkflowPanel({
             </div>
 
             <div className="flex flex-col justify-center space-y-2 lg:col-span-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#f1f5fb]/45">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/45">
                 Immutable Scoring
               </div>
               <AgentNodeCard
@@ -265,7 +265,7 @@ export function MultiAgentWorkflowPanel({
             </div>
 
             <div className="flex flex-col justify-center space-y-2 lg:col-span-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#f1f5fb]/45">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]/45">
                 Evidence Synthesis
               </div>
               <AgentNodeCard
@@ -292,26 +292,26 @@ export function MultiAgentWorkflowPanel({
             <CardDescription>{selectedMeta.description}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-xs">
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-sky-200/12 bg-white/[0.03] p-3.5">
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-orange-200/75 bg-[#fffaf2] p-3.5">
               <div>
-                <div className="text-[11px] text-[#f1f5fb]/50">Execution Status</div>
-                <div className="mt-0.5 font-semibold capitalize text-[#f1f5fb]">{selectedRuntime.status}</div>
+                <div className="text-[11px] text-[#1c1917]/50">Execution Status</div>
+                <div className="mt-0.5 font-semibold capitalize text-[#1c1917]">{selectedRuntime.status}</div>
               </div>
               <div>
-                <div className="text-[11px] text-[#f1f5fb]/50">Duration</div>
-                <div className="mt-0.5 font-mono font-semibold text-[#38bdf8]">
+                <div className="text-[11px] text-[#1c1917]/50">Duration</div>
+                <div className="mt-0.5 font-mono font-semibold text-[#ea580c]">
                   {formatDurationMs(selectedRuntime.durationMs)}
                 </div>
               </div>
               <div>
-                <div className="text-[11px] text-[#f1f5fb]/50">Candidates Processed</div>
+                <div className="text-[11px] text-[#1c1917]/50">Candidates Processed</div>
                 <div className="mt-0.5 font-mono">
                   {selectedRuntime.counts?.processedCandidates || 0} /{' '}
                   {selectedRuntime.counts?.totalCandidates || 0}
                 </div>
               </div>
               <div>
-                <div className="text-[11px] text-[#f1f5fb]/50">Codex Calls / Cache Hits</div>
+                <div className="text-[11px] text-[#1c1917]/50">Codex Calls / Cache Hits</div>
                 <div className="mt-0.5 font-mono">
                   {selectedRuntime.counts?.inferenceCalls || 0} calls ·{' '}
                   {(selectedRuntime.counts?.inferenceCacheHits || 0) +
@@ -320,11 +320,11 @@ export function MultiAgentWorkflowPanel({
                 </div>
               </div>
               <div>
-                <div className="text-[11px] text-[#f1f5fb]/50">Retries</div>
+                <div className="text-[11px] text-[#1c1917]/50">Retries</div>
                 <div className="mt-0.5 font-mono">{selectedRuntime.retries || 0}</div>
               </div>
               <div>
-                <div className="text-[11px] text-[#f1f5fb]/50">Inference Latency</div>
+                <div className="text-[11px] text-[#1c1917]/50">Inference Latency</div>
                 <div className="mt-0.5 font-mono">
                   {formatDurationMs(selectedRuntime.counts?.inferenceLatencyMs)}
                 </div>
@@ -332,7 +332,7 @@ export function MultiAgentWorkflowPanel({
             </div>
 
             {selectedRuntime.error && (
-              <div className="rounded-xl border border-rose-400/30 bg-rose-500/12 p-3 text-rose-200">
+              <div className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-rose-800">
                 <div className="font-mono text-[11px] font-semibold">
                   Error: {selectedRuntime.error.code}
                 </div>
@@ -350,21 +350,21 @@ export function MultiAgentWorkflowPanel({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="max-h-64 space-y-1.5 overflow-y-auto rounded-xl border border-sky-200/12 bg-[#040710] p-3 font-mono text-[11px] text-[#f1f5fb]/85">
+            <div className="max-h-64 space-y-1.5 overflow-y-auto rounded-xl border border-orange-200/75 bg-[#fff8ed] p-3 font-mono text-[11px] text-[#1c1917]/85">
               {events.length === 0 ? (
-                <div className="text-[#f1f5fb]/45">Waiting for backend workflow events...</div>
+                <div className="text-[#1c1917]/45">Waiting for backend workflow events...</div>
               ) : (
                 events.map((evt) => (
                   <div key={evt.sequence} className="flex items-start gap-2 border-b border-white/[0.06] pb-1 last:border-0">
-                    <span className="shrink-0 text-[#f1f5fb]/40">#{evt.sequence}</span>
-                    <span className="shrink-0 text-sky-300">{evt.type}</span>
-                    <span className="text-[#f1f5fb]/80">
+                    <span className="shrink-0 text-[#1c1917]/40">#{evt.sequence}</span>
+                    <span className="shrink-0 text-orange-700">{evt.type}</span>
+                    <span className="text-[#1c1917]/80">
                       {evt.agent || 'evaluation'}
                       {evt.candidateId ? ` (${evt.candidateId})` : ''}
                       {evt.durationMs !== null ? ` · ${evt.durationMs}ms` : ''}
                     </span>
                     {evt.error && (
-                      <span className="text-rose-300">[{evt.error.code}]</span>
+                      <span className="text-rose-700">[{evt.error.code}]</span>
                     )}
                   </div>
                 ))
@@ -390,15 +390,15 @@ function AgentNodeCard({ meta, runtime, selected, onClick }) {
       type="button"
       onClick={onClick}
       className={cn(
-        'w-full rounded-2xl border p-3 text-left transition-all hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bae6fd]',
+        'w-full rounded-2xl border p-3 text-left transition-all hover:border-orange-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400',
         style.border,
-        selected && 'ring-2 ring-[#bae6fd]'
+        selected && 'ring-2 ring-orange-400'
       )}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <Icon className={cn('h-4 w-4 shrink-0', style.iconClass)} />
-          <span className="text-xs font-semibold text-[#f1f5fb]">{meta.name}</span>
+          <span className="text-xs font-semibold text-[#1c1917]">{meta.name}</span>
         </div>
         <Badge variant={style.badge} className="text-[10px]">
           {style.label}
@@ -421,7 +421,7 @@ function AgentNodeCard({ meta, runtime, selected, onClick }) {
           )}
         </Badge>
         {runtime?.durationMs !== null && runtime?.durationMs !== undefined && (
-          <span className="font-mono text-[10px] text-[#f1f5fb]/55">
+          <span className="font-mono text-[10px] text-[#1c1917]/55">
             {formatDurationMs(runtime.durationMs)}
           </span>
         )}
@@ -429,7 +429,7 @@ function AgentNodeCard({ meta, runtime, selected, onClick }) {
 
       {total > 0 && (
         <div className="mt-2 space-y-1">
-          <div className="flex justify-between font-mono text-[10px] text-[#f1f5fb]/55">
+          <div className="flex justify-between font-mono text-[10px] text-[#1c1917]/55">
             <span>
               {processed}/{total}
             </span>
@@ -449,9 +449,9 @@ function TelemetryTile({ label, value, sub }) {
   return (
     <Card>
       <CardContent className="p-3.5">
-        <div className="text-[11px] font-medium text-[#f1f5fb]/55">{label}</div>
-        <div className="mt-1 font-mono text-lg font-bold text-[#f1f5fb]">{value}</div>
-        <div className="text-[11px] text-[#f1f5fb]/45">{sub}</div>
+        <div className="text-[11px] font-medium text-[#1c1917]/55">{label}</div>
+        <div className="mt-1 font-mono text-lg font-bold text-[#1c1917]">{value}</div>
+        <div className="text-[11px] text-[#1c1917]/45">{sub}</div>
       </CardContent>
     </Card>
   );

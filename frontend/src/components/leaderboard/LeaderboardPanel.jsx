@@ -29,10 +29,10 @@ import { Input } from '@/components/ui/input';
 import { formatMonthsAsYears } from '@/lib/utils';
 
 const DARK_TOOLTIP_STYLE = {
-  backgroundColor: '#0a1020',
-  border: '1px solid rgba(255,255,255,0.16)',
+  backgroundColor: '#fff7ed',
+  border: '1px solid rgba(234,154,98,0.45)',
   borderRadius: '12px',
-  color: '#f1f5fb',
+  color: '#1c1917',
   fontSize: '12px',
 };
 
@@ -144,11 +144,11 @@ export function LeaderboardPanel({
     return (
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.04]">
-            <Trophy className="h-6 w-6 text-[#38bdf8]" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-orange-200 bg-[#fff7ed]">
+            <Trophy className="h-6 w-6 text-[#ea580c]" />
           </div>
-          <h2 className="mt-4 font-serif text-2xl italic text-[#f1f5fb]">No Completed Ranking Snapshot</h2>
-          <p className="mt-2 max-w-md text-xs text-[#f1f5fb]/60">
+          <h2 className="mt-4 font-serif text-2xl italic text-[#1c1917]">No Completed Ranking Snapshot</h2>
+          <p className="mt-2 max-w-md text-xs text-[#1c1917]/60">
             Run an evaluation from Intake & JD. Rankings are computed deterministically by the backend Python Ranking Agent and appear here once complete.
           </p>
         </CardContent>
@@ -160,15 +160,15 @@ export function LeaderboardPanel({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#38bdf8]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#ea580c]">
             Deterministic Ranking
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#f1f5fb]">
-            Evidence-Based <span className="font-serif italic font-normal text-[#bae6fd]">Leaderboard</span>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#1c1917]">
+            Evidence-Based <span className="font-serif italic font-normal text-orange-700">Leaderboard</span>
           </h1>
-          <p className="mt-1 text-xs text-[#f1f5fb]/60">
+          <p className="mt-1 text-xs text-[#1c1917]/60">
             Backend-computed ranking snapshot for{' '}
-            <span className="font-mono text-[#f1f5fb]">{rankingsData.evaluation.evaluationId}</span> (v
+            <span className="font-mono text-[#1c1917]">{rankingsData.evaluation.evaluationId}</span> (v
             {rankingsData.evaluation.version}). Zero client-side rank recalculation.
           </p>
         </div>
@@ -207,7 +207,7 @@ export function LeaderboardPanel({
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="relative min-w-[240px] flex-1">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#f1f5fb]/40" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#1c1917]/40" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -240,7 +240,7 @@ export function LeaderboardPanel({
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-sky-200/12 bg-white/[0.03] text-[11px] uppercase tracking-wider text-[#f1f5fb]/55">
+            <thead className="border-b border-orange-200/75 bg-[#fffaf2] text-[11px] uppercase tracking-wider text-[#1c1917]/55">
               <tr>
                 <SortHeader label="Rank" field="rank" sortField={sortField} onSort={toggleSort} />
                 <th className="px-4 py-3">Prev</th>
@@ -254,10 +254,10 @@ export function LeaderboardPanel({
                 <th className="px-4 py-3 text-right">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-orange-100">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="px-4 py-8 text-center text-[#f1f5fb]/50">
+                  <td colSpan={10} className="px-4 py-8 text-center text-[#1c1917]/50">
                     No candidates match the active search or filter criteria.
                   </td>
                 </tr>
@@ -266,34 +266,34 @@ export function LeaderboardPanel({
                   <tr
                     key={row.candidateId}
                     onClick={() => onSelectCandidate(row.candidateId)}
-                    className="cursor-pointer transition-colors hover:bg-white/[0.04]"
+                    className="cursor-pointer transition-colors hover:bg-[#fff7ed]"
                   >
-                    <td className="px-4 py-3.5 font-mono font-bold text-[#bae6fd]">#{row.rank}</td>
-                    <td className="px-4 py-3.5 font-mono text-[#f1f5fb]/45">
+                    <td className="px-4 py-3.5 font-mono font-bold text-orange-700">#{row.rank}</td>
+                    <td className="px-4 py-3.5 font-mono text-[#1c1917]/45">
                       {row.previousRank !== null ? `#${row.previousRank}` : '—'}
                     </td>
                     <td className="px-4 py-3.5">
                       <MovementBadge delta={row.rankMovement} />
                     </td>
                     <td className="px-4 py-3.5">
-                      <div className="font-semibold text-[#f1f5fb]">{row.displayName}</div>
-                      <div className="font-mono text-[10px] text-[#f1f5fb]/45">{row.candidateId}</div>
+                      <div className="font-semibold text-[#1c1917]">{row.displayName}</div>
+                      <div className="font-mono text-[10px] text-[#1c1917]/45">{row.candidateId}</div>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="font-mono text-sm font-bold text-[#2dd4bf]">
+                      <span className="font-mono text-sm font-bold text-[#10b981]">
                         {row.score.toFixed(2)}
                       </span>
-                      <span className="text-[10px] text-[#f1f5fb]/40"> / 100</span>
+                      <span className="text-[10px] text-[#1c1917]/40"> / 100</span>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-[#f1f5fb]/85">
+                    <td className="px-4 py-3.5 font-mono text-[#1c1917]/85">
                       {row.mandatoryCoverage !== null ? `${row.mandatoryCoverage}%` : 'N/A'}
                     </td>
-                    <td className="px-4 py-3.5 text-[#f1f5fb]/80">
+                    <td className="px-4 py-3.5 text-[#1c1917]/80">
                       {formatMonthsAsYears(row.relevantExperienceMonths)}
                     </td>
                     <td className="px-4 py-3.5">
                       {row.missingInfoCount === null ? (
-                        <span className="text-[#f1f5fb]/40">Loading...</span>
+                        <span className="text-[#1c1917]/40">Loading...</span>
                       ) : row.missingInfoCount === 0 ? (
                         <Badge variant="success">0</Badge>
                       ) : (
@@ -340,15 +340,15 @@ export function LeaderboardPanel({
             <div className="h-80 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 10, right: 16, left: 0, bottom: 32 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(226,235,248,0.08)" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'rgba(226,235,248,0.65)' }} angle={-20} textAnchor="end" height={55} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: 'rgba(226,235,248,0.65)' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(217,179,140,0.28)" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#57534e' }} angle={-20} textAnchor="end" height={55} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#57534e' }} />
                   <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
-                  <Legend wrapperStyle={{ fontSize: 12, color: '#f1f5fb' }} />
-                  <Bar dataKey="Mandatory" stackId="score" fill="#2dd4bf" />
-                  <Bar dataKey="Experience" stackId="score" fill="#7dd3fc" />
-                  <Bar dataKey="Preferred" stackId="score" fill="#c4b5fd" />
-                  <Bar dataKey="Projects" stackId="score" fill="#38bdf8" />
+                  <Legend wrapperStyle={{ fontSize: 12, color: '#1c1917' }} />
+                  <Bar dataKey="Mandatory" stackId="score" fill="#10b981" />
+                  <Bar dataKey="Experience" stackId="score" fill="#fb923c" />
+                  <Bar dataKey="Preferred" stackId="score" fill="#f59e0b" />
+                  <Bar dataKey="Projects" stackId="score" fill="#ea580c" />
                   <Bar dataKey="Education" stackId="score" fill="#94a3b8" />
                 </BarChart>
               </ResponsiveContainer>
@@ -367,10 +367,10 @@ function SortHeader({ label, field, sortField, onSort }) {
       <button
         type="button"
         onClick={() => onSort(field)}
-        className="inline-flex items-center gap-1 font-semibold uppercase tracking-wider text-[#f1f5fb]/65 hover:text-[#f1f5fb]"
+        className="inline-flex items-center gap-1 font-semibold uppercase tracking-wider text-[#1c1917]/65 hover:text-[#1c1917]"
       >
         <span>{label}</span>
-        <ArrowUpDown className={`h-3 w-3 ${active ? 'text-[#38bdf8]' : 'text-[#f1f5fb]/35'}`} />
+        <ArrowUpDown className={`h-3 w-3 ${active ? 'text-[#ea580c]' : 'text-[#1c1917]/35'}`} />
       </button>
     </th>
   );
@@ -378,7 +378,7 @@ function SortHeader({ label, field, sortField, onSort }) {
 
 function MovementBadge({ delta }) {
   if (delta === null || delta === undefined) {
-    return <span className="font-mono text-[#f1f5fb]/35">—</span>;
+    return <span className="font-mono text-[#1c1917]/35">—</span>;
   }
   if (delta > 0) {
     return (
@@ -396,7 +396,7 @@ function MovementBadge({ delta }) {
     );
   }
   return (
-    <Badge variant="outline" className="font-mono text-[#f1f5fb]/50">
+    <Badge variant="outline" className="font-mono text-[#1c1917]/50">
       <Minus className="h-3 w-3" />0
     </Badge>
   );

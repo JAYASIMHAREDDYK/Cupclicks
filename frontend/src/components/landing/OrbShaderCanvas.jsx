@@ -153,7 +153,7 @@ const FRAGMENT_SHADER = `
     float densityBoost = 0.42 + 0.58 * smoothstep(0.04, 0.85, vDensity);
     vec3 col = mix(uColor, uColorAccent, vTint);
 
-    float alpha = sprite * depthFade * densityBoost * uOpacity * mix(1.0, 0.55, big);
+    float alpha = sprite * depthFade * densityBoost * uOpacity * mix(0.68, 0.34, big);
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -212,12 +212,12 @@ function compileShader(gl, type, source) {
 export function OrbShaderCanvas({
   className = '',
   particleCount = 52000,
-  pointSize = 15,
+  pointSize = 16,
   panX = 0,
   panY = 0,
   zoom = 1,
   glow = 1,
-  accentHex = [0.22, 0.74, 0.98],
+  accentHex = [0.99, 0.85, 0.38],
 }) {
   const hostRef = useRef(null);
   const [fallback, setFallback] = useState(false);
@@ -380,7 +380,7 @@ export function OrbShaderCanvas({
     canvas.addEventListener('webglcontextlost', onContextLost);
 
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.disable(gl.DEPTH_TEST);
     gl.clearColor(0, 0, 0, 0);
 
@@ -428,9 +428,9 @@ export function OrbShaderCanvas({
       gl.uniform1f(locs.uRotationSpeed, 0.025);
       gl.uniform1f(locs.uBreathAmp, 0.09);
       gl.uniform1f(locs.uBreathSpeed, 1.45);
-      gl.uniform3f(locs.uColor, 0.86, 0.94, 1.0);
+      gl.uniform3f(locs.uColor, 0.97, 0.64, 0.42);
       gl.uniform3f(locs.uColorAccent, accentHex[0], accentHex[1], accentHex[2]);
-      gl.uniform1f(locs.uOpacity, 0.88 * curGlow);
+      gl.uniform1f(locs.uOpacity, 0.85 * curGlow);
       gl.uniform1f(locs.uNear, near);
       gl.uniform1f(locs.uFar, far);
 
@@ -478,10 +478,10 @@ export function OrbShaderCanvas({
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
         >
           <div
-            className="h-[420px] w-[420px] rounded-full opacity-60 blur-3xl"
+            className="h-[440px] w-[440px] rounded-full opacity-75 blur-3xl"
             style={{
               background:
-                'radial-gradient(circle, rgba(125,211,252,0.5) 0%, rgba(129,140,248,0.28) 42%, rgba(5,8,17,0) 72%)',
+                'radial-gradient(circle, rgba(254,240,138,0.8) 0%, rgba(254,215,170,0.6) 44%, rgba(255,253,249,0) 74%)',
             }}
           />
         </div>

@@ -5,11 +5,11 @@ import { cn } from '@/lib/utils';
 export const Progress = React.forwardRef(({ className, value = 0, indicatorClassName, ...props }, ref) => (
   <ProgressPrimitive.Root
     ref={ref}
-    className={cn('relative h-1.5 w-full overflow-hidden rounded-full bg-sky-200/10', className)}
+    className={cn('relative h-1.5 w-full overflow-hidden rounded-full bg-orange-100', className)}
     {...props}
   >
     <ProgressPrimitive.Indicator
-      className={cn('h-full w-full flex-1 bg-gradient-to-r from-sky-400 via-cyan-300 to-teal-300 transition-all duration-300', indicatorClassName)}
+      className={cn('h-full w-full flex-1 bg-gradient-to-r from-amber-300 via-orange-300 to-orange-500 transition-all duration-300', indicatorClassName)}
       style={{ transform: `translateX(-${100 - Math.min(100, Math.max(0, value || 0))}%)` }}
     />
   </ProgressPrimitive.Root>

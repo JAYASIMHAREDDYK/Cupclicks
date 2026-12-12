@@ -17,10 +17,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { formatDurationMs, formatPercent } from '@/lib/utils';
 
 const DARK_TOOLTIP_STYLE = {
-  backgroundColor: '#0a1020',
-  border: '1px solid rgba(255,255,255,0.16)',
+  backgroundColor: '#fff7ed',
+  border: '1px solid rgba(234,154,98,0.45)',
   borderRadius: '12px',
-  color: '#f1f5fb',
+  color: '#1c1917',
   fontSize: '12px',
 };
 
@@ -70,11 +70,11 @@ export function BenchmarkPanel({
     return (
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/[0.04]">
-            <BarChart3 className="h-6 w-6 text-[#f1f5fb]/50" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-orange-200 bg-[#fff7ed]">
+            <BarChart3 className="h-6 w-6 text-[#1c1917]/50" />
           </div>
-          <h2 className="mt-4 font-serif text-2xl italic text-[#f1f5fb]">Not Evaluated</h2>
-          <p className="mt-2 max-w-md text-xs text-[#f1f5fb]/60">
+          <h2 className="mt-4 font-serif text-2xl italic text-[#1c1917]">Not Evaluated</h2>
+          <p className="mt-2 max-w-md text-xs text-[#1c1917]/60">
             No evaluation has been run yet. Accuracy and runtime performance metrics strictly display observed backend measurements—never fabricated numbers.
           </p>
         </CardContent>
@@ -86,14 +86,14 @@ export function BenchmarkPanel({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#38bdf8]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#ea580c]">
             Empirical Validation
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#f1f5fb]">
-            Ground-Truth <span className="font-serif italic font-normal text-[#bae6fd]">Benchmark & Telemetry</span>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#1c1917]">
+            Ground-Truth <span className="font-serif italic font-normal text-orange-700">Benchmark & Telemetry</span>
           </h1>
-          <p className="mt-1 text-xs text-[#f1f5fb]/60">
-            Observed telemetry from <code className="font-mono">GET /api/evaluations/{evaluation.evaluationId}/metrics</code>. Unmeasured scores display <span className="font-semibold text-[#f1f5fb]">Not Evaluated</span>.
+          <p className="mt-1 text-xs text-[#1c1917]/60">
+            Observed telemetry from <code className="font-mono">GET /api/evaluations/{evaluation.evaluationId}/metrics</code>. Unmeasured scores display <span className="font-semibold text-[#1c1917]">Not Evaluated</span>.
           </p>
         </div>
 
@@ -138,11 +138,11 @@ export function BenchmarkPanel({
         <CardContent>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {accuracyMetrics.map((m) => (
-              <div key={m.label} className="rounded-xl border border-sky-200/12 bg-white/[0.03] p-3.5">
-                <div className="text-[11px] font-medium text-[#f1f5fb]/55">{m.label}</div>
+              <div key={m.label} className="rounded-xl border border-orange-200/75 bg-[#fffaf2] p-3.5">
+                <div className="text-[11px] font-medium text-[#1c1917]/55">{m.label}</div>
                 <div
                   className={`mt-1 font-mono text-lg font-bold ${
-                    m.value === 'Not Evaluated' ? 'text-[#f1f5fb]/40' : 'text-[#2dd4bf]'
+                    m.value === 'Not Evaluated' ? 'text-[#1c1917]/40' : 'text-[#10b981]'
                   }`}
                 >
                   {m.value}
@@ -197,12 +197,12 @@ export function BenchmarkPanel({
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={latencyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(226,235,248,0.08)" />
-                  <XAxis dataKey="agent" tick={{ fontSize: 11, fill: 'rgba(226,235,248,0.65)' }} />
-                  <YAxis tick={{ fontSize: 11, fill: 'rgba(226,235,248,0.65)' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(217,179,140,0.28)" />
+                  <XAxis dataKey="agent" tick={{ fontSize: 11, fill: '#57534e' }} />
+                  <YAxis tick={{ fontSize: 11, fill: '#57534e' }} />
                   <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
-                  <Bar dataKey="durationMs" name="Total Agent Duration (ms)" fill="#7dd3fc" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="inferenceLatencyMs" name="Codex Inference Latency (ms)" fill="#c4b5fd" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="durationMs" name="Total Agent Duration (ms)" fill="#fb923c" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="inferenceLatencyMs" name="Codex Inference Latency (ms)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -217,12 +217,12 @@ function MetricTile({ icon: Icon, label, value, sub }) {
   return (
     <Card>
       <CardContent className="p-4">
-        <div className="flex items-center justify-between text-xs font-medium text-[#f1f5fb]/55">
+        <div className="flex items-center justify-between text-xs font-medium text-[#1c1917]/55">
           <span>{label}</span>
-          <Icon className="h-4 w-4 text-[#f1f5fb]/40" />
+          <Icon className="h-4 w-4 text-[#1c1917]/40" />
         </div>
-        <div className="mt-1.5 font-mono text-xl font-bold text-[#f1f5fb]">{value}</div>
-        <div className="mt-1 text-[11px] text-[#f1f5fb]/45">{sub}</div>
+        <div className="mt-1.5 font-mono text-xl font-bold text-[#1c1917]">{value}</div>
+        <div className="mt-1 text-[11px] text-[#1c1917]/45">{sub}</div>
       </CardContent>
     </Card>
   );

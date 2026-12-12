@@ -41,11 +41,11 @@ export function TopStatusBar({
       : 'destructive';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-sky-200/10 bg-[#050811]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-orange-200/70 bg-[#fffdf9]/85 backdrop-blur-xl">
       {IS_MOCK_MODE && (
         <div
           role="status"
-          className="flex items-center justify-center gap-2 bg-amber-300 px-4 py-1.5 text-xs font-semibold text-[#041322]"
+          className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#fef08a] to-[#fed7aa] px-4 py-1.5 text-xs font-semibold text-[#1c1917]"
         >
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
           <span>
@@ -61,13 +61,13 @@ export function TopStatusBar({
             onClick={() => onSelectTab('landing')}
             className="group flex items-center gap-2.5 text-left focus-visible:outline-none"
           >
-            <span className="hg-paper-pill flex h-7 w-7 items-center justify-center rounded-full font-mono text-[11px] font-bold transition-transform group-hover:scale-105">
+            <span className="hg-peach-pill flex h-7 w-7 items-center justify-center rounded-full font-mono text-[11px] font-bold transition-transform group-hover:scale-105">
               hg
             </span>
-            <span className="text-base font-semibold tracking-tight text-[#f1f5fb]">
+            <span className="text-base font-semibold tracking-tight text-[#1c1917]">
               hiregraph
             </span>
-            <span className="rounded-full border border-sky-300/20 bg-sky-400/10 px-2 py-0.5 font-mono text-[10px] text-sky-300">
+            <span className="rounded-full border border-orange-200 bg-[#fff7ed] px-2 py-0.5 font-mono text-[10px] text-orange-800">
               codex
             </span>
           </button>
@@ -86,15 +86,15 @@ export function TopStatusBar({
 
         <div className="order-2 flex flex-wrap items-center gap-2 lg:order-3">
           {evaluation && (
-            <div className="hidden items-center gap-2 rounded-full border border-sky-200/15 bg-sky-300/[0.05] px-3 py-1 text-xs sm:flex">
-              <span className="font-mono text-[11px] text-[#e2ebf8]/85">
+            <div className="hidden items-center gap-2 rounded-full border border-orange-200 bg-[#fff7ed] px-3 py-1 text-xs sm:flex">
+              <span className="font-mono text-[11px] text-[#44403c]">
                 {evaluation.evaluationId}
               </span>
               <Badge variant="outline" className="text-[10px]">
                 v{evaluation.version}
               </Badge>
               {totalCount > 0 && (
-                <span className="font-mono text-[11px] text-sky-300">
+                <span className="font-mono text-[11px] text-orange-700">
                   {processedCount}/{totalCount}
                 </span>
               )}
@@ -124,7 +124,7 @@ export function TopStatusBar({
 
               {(streamStatus === 'connected' || streamStatus === 'connecting' || streamStatus === 'reconnecting') && (
                 <Button type="button" variant="outline" size="sm" onClick={onCancelStream}>
-                  <Square className="h-3 w-3 text-rose-300" />
+                  <Square className="h-3 w-3 text-rose-600" />
                   Stop
                 </Button>
               )}
@@ -135,16 +135,16 @@ export function TopStatusBar({
             type="button"
             onClick={onOpenHealthTab}
             title={`API: ${API_BASE_URL}`}
-            className="flex items-center gap-2 rounded-full border border-sky-200/15 bg-sky-300/[0.05] px-3 py-1.5 text-left transition-colors hover:border-sky-300/35 hover:bg-sky-300/[0.1]"
+            className="flex items-center gap-2 rounded-full border border-orange-200 bg-white/85 px-3 py-1.5 text-left transition-colors hover:border-orange-300 hover:bg-[#fff7ed]"
           >
             {diagnostic.category === 'ready' ? (
-              <CheckCircle2 className="h-3.5 w-3.5 text-teal-300" />
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
             ) : diagnostic.category === 'backend_disconnected' ? (
-              <WifiOff className="h-3.5 w-3.5 text-rose-300" />
+              <WifiOff className="h-3.5 w-3.5 text-rose-600" />
             ) : (
-              <ShieldAlert className="h-3.5 w-3.5 text-amber-200" />
+              <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
             )}
-            <span className="text-xs font-medium text-[#f1f5fb]">{diagnostic.title}</span>
+            <span className="text-xs font-medium text-[#1c1917]">{diagnostic.title}</span>
             <Badge variant={statusBadgeVariant} className="hidden text-[10px] sm:inline-flex">
               {health?.cliInstalled ? `CLI ${health.cliVersion || 'Ready'}` : 'Offline'}
             </Badge>

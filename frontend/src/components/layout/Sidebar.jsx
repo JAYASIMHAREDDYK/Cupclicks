@@ -45,10 +45,10 @@ export function Sidebar({
             type="button"
             onClick={() => onSelectTab(item.id)}
             className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400',
               active
                 ? 'hg-paper-pill font-semibold'
-                : 'text-[#cbd9ee]/75 hover:bg-sky-300/[0.08] hover:text-[#f1f5fb]'
+                : 'text-[#57534e] hover:bg-[#ffedd5]/70 hover:text-[#1c1917]'
             )}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -58,20 +58,20 @@ export function Sidebar({
               <span
                 className={cn(
                   'rounded-full px-1.5 py-0.2 font-mono text-[10px]',
-                  active ? 'bg-[#041322]/15 text-[#041322]' : 'bg-sky-400/15 text-sky-200'
+                  active ? 'bg-white/20 text-[#fffdf9]' : 'bg-[#fed7aa] text-[#1c1917]'
                 )}
               >
                 {candidateCount}
               </span>
             )}
             {item.id === 'workflow' && workflowStatus === 'running' && (
-              <Activity className="h-3 w-3 animate-pulse text-teal-300" />
+              <Activity className="h-3 w-3 animate-pulse text-emerald-600" />
             )}
             {item.id === 'leaderboard' && evaluationVersion && (
               <span
                 className={cn(
                   'rounded-full px-1.5 py-0.2 font-mono text-[10px]',
-                  active ? 'bg-[#041322]/15 text-[#041322]' : 'bg-sky-400/15 text-sky-300'
+                  active ? 'bg-white/20 text-[#fffdf9]' : 'bg-[#fef08a] text-[#1c1917]'
                 )}
               >
                 v{evaluationVersion}
@@ -81,7 +81,7 @@ export function Sidebar({
               <span
                 className={cn(
                   'h-1.5 w-1.5 rounded-full',
-                  healthCategory === 'not_checked' ? 'bg-sky-300' : 'bg-rose-400'
+                  healthCategory === 'not_checked' ? 'bg-orange-400' : 'bg-rose-500'
                 )}
               />
             )}

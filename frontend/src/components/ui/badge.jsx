@@ -7,15 +7,15 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-sky-300 text-[#041322]',
-        secondary: 'border-sky-200/15 bg-sky-300/[0.08] text-[#e2ebf8]/90',
-        outline: 'border-sky-200/20 bg-transparent text-[#cbd9ee]/80',
-        success: 'border-teal-300/30 bg-teal-400/12 text-teal-200',
-        warning: 'border-amber-300/30 bg-amber-400/12 text-amber-200',
-        destructive: 'border-rose-400/30 bg-rose-500/15 text-rose-200',
-        info: 'border-sky-300/30 bg-sky-400/14 text-sky-200',
-        codex: 'border-indigo-300/30 bg-indigo-400/15 text-indigo-200',
-        deterministic: 'border-cyan-300/30 bg-cyan-400/14 text-cyan-200',
+        default: 'border-transparent bg-[#1c1917] text-[#fffdf9]',
+        secondary: 'border-orange-200/80 bg-[#fff7ed] text-[#44403c]',
+        outline: 'border-amber-900/15 bg-white/80 text-[#57534e]',
+        success: 'border-emerald-300/80 bg-emerald-50 text-emerald-900',
+        warning: 'border-amber-300 bg-[#fef9c3] text-amber-900',
+        destructive: 'border-rose-300 bg-rose-50 text-rose-900',
+        info: 'border-orange-300/70 bg-[#ffedd5] text-orange-950',
+        codex: 'border-orange-300 bg-gradient-to-r from-[#fef9c3] to-[#fed7aa] text-[#431407]',
+        deterministic: 'border-amber-300/80 bg-[#fefce8] text-amber-950',
       },
     },
     defaultVariants: {

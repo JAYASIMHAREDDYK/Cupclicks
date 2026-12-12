@@ -38,7 +38,7 @@ export function SkillTagInput({ label, values, onChange, placeholder }) {
 
   return (
     <div className="space-y-1.5">
-      <label className="text-xs font-medium text-[#f1f5fb]/80">{label}</label>
+      <label className="text-xs font-medium text-[#1c1917]/80">{label}</label>
       <div className="flex gap-2">
         <Input
           value={draft}
@@ -124,7 +124,7 @@ export function JobDescriptionEditor({
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
           <CardTitle className="flex items-center gap-2 text-base">
-            <span className="font-mono text-xs text-[#38bdf8]">02</span>
+            <span className="font-mono text-xs text-[#ea580c]">02</span>
             <span>Job Description & Scoring Configuration</span>
           </CardTitle>
           <CardDescription>
@@ -133,7 +133,7 @@ export function JobDescriptionEditor({
         </div>
         {onLoadSampleJd && (
           <Button type="button" variant="outline" size="sm" onClick={onLoadSampleJd}>
-            <Sparkles className="h-3.5 w-3.5 text-[#38bdf8]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#ea580c]" />
             Load Benchmark JD
           </Button>
         )}
@@ -141,8 +141,8 @@ export function JobDescriptionEditor({
 
       <CardContent className="space-y-5">
         <div className="space-y-1.5">
-          <label htmlFor="jd-raw-text" className="text-xs font-medium text-[#f1f5fb]/85">
-            Raw Job Description <span className="text-rose-300">*</span>
+          <label htmlFor="jd-raw-text" className="text-xs font-medium text-[#1c1917]/85">
+            Raw Job Description <span className="text-rose-700">*</span>
           </label>
           <Textarea
             id="jd-raw-text"
@@ -152,18 +152,18 @@ export function JobDescriptionEditor({
             placeholder="Paste the complete job description here. The Job Description Agent extracts structured requirements with verbatim quotes; fields below act as explicit reviewer overrides."
             className="font-sans text-xs leading-relaxed"
           />
-          <div className="flex justify-between text-[11px] text-[#f1f5fb]/50">
+          <div className="flex justify-between text-[11px] text-[#1c1917]/50">
             <span>Max 40,000 characters</span>
             <span className="font-mono">{jdState.description.length} chars</span>
           </div>
         </div>
 
-        <div className="grid gap-4 rounded-2xl border border-sky-200/12 bg-white/[0.025] p-4 md:grid-cols-2">
+        <div className="grid gap-4 rounded-2xl border border-orange-200/75 bg-[#fffaf2]/90 p-4 md:grid-cols-2">
           <div className="md:col-span-2 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#f1f5fb]/75">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#1c1917]/75">
               Structured Requirement Overrides (Optional)
             </span>
-            <span className="text-[11px] text-[#f1f5fb]/50">
+            <span className="text-[11px] text-[#1c1917]/50">
               Leave blank to rely on Codex JD extraction
             </span>
           </div>
@@ -183,7 +183,7 @@ export function JobDescriptionEditor({
           />
 
           <div className="space-y-1.5">
-            <label htmlFor="min-exp-months" className="text-xs font-medium text-[#f1f5fb]/80">
+            <label htmlFor="min-exp-months" className="text-xs font-medium text-[#1c1917]/80">
               Minimum Relevant Experience (Months)
             </label>
             <Input
@@ -220,13 +220,13 @@ export function JobDescriptionEditor({
           </div>
         </div>
 
-        <div className="space-y-3 rounded-2xl border border-sky-200/12 bg-white/[0.025] p-4">
+        <div className="space-y-3 rounded-2xl border border-orange-200/75 bg-[#fffaf2]/90 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#f1f5fb]/85">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#1c1917]/85">
                 Scoring Category Weights
               </span>
-              <p className="text-[11px] text-[#f1f5fb]/55">
+              <p className="text-[11px] text-[#1c1917]/55">
                 Normalized automatically by Python Ranking Agent over applicable categories.
               </p>
             </div>
@@ -244,7 +244,7 @@ export function JobDescriptionEditor({
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {WEIGHT_LABELS.map((w) => (
               <div key={w.key} className="space-y-1">
-                <label htmlFor={`weight-${w.key}`} className="block text-[11px] font-medium text-[#f1f5fb]/70">
+                <label htmlFor={`weight-${w.key}`} className="block text-[11px] font-medium text-[#1c1917]/70">
                   {w.label}
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -257,7 +257,7 @@ export function JobDescriptionEditor({
                     onChange={(e) => updateWeight(w.key, e.target.value)}
                     className="h-8 font-mono text-xs"
                   />
-                  <span className="text-xs text-[#f1f5fb]/45">%</span>
+                  <span className="text-xs text-[#1c1917]/45">%</span>
                 </div>
               </div>
             ))}
@@ -273,8 +273,8 @@ export function JobDescriptionEditor({
         </div>
 
         {showStartButton && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sky-200/12 pt-4">
-            <p className="text-xs text-[#f1f5fb]/55">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-orange-200/75 pt-4">
+            <p className="text-xs text-[#1c1917]/55">
               Starts parallel Resume Extraction & JD Analysis followed by Validation, Skill Matching, Deterministic Ranking, and Report Synthesis.
             </p>
             <Button

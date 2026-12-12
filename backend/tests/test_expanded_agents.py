@@ -36,3 +36,25 @@ def test_experience_union_does_not_double_count_overlapping_roles():
     from backend.agents.experience import periods_union
 
     assert periods_union([(0, 12), (4, 16), (18, 20)]) == 18
+
+
+def test_report_verification_replaces_forged_score_and_claim():
+    from backend.agents.report import ReportInput
+    from backend.agents.report_verification import ReportVerificationInput, verify_report
+    from backend.schemas import CandidateMatches, CandidateProfile, Ranking
+
+    profile = CandidateProfile(candidateId="doc", name=None, skills=[], employment=[], education=[], projects=[],
+                               certifications=[], evidence=[], missingInformation=[], validationIssues=[])
+    contribution = dict(applicable=False, rawFraction=None, effectiveWeight=0, points=0)
+    rank = Ranking(candidateId="doc", rank=1, score=0,
+                   matches=CandidateMatches(skills=[], employment=[], relevantExperienceMonths=None,
+                                            projects=[], education=[]),
+                   breakdown={key: contribution for key in
+                              ("mandatorySkills", "relevantExperience", "preferredSkills", "relevantProjects", "education")})
+    trusted = ReportInput(profile, rank)
+    draft = verify_report(ReportVerificationInput("eval", 1, trusted, None)).report.model_dump()
+    draft["ranking"]["score"] = 100
+    draft["strengths"] = [{"summary": "Fabricated skill", "evidenceIds": ["invented"]}]
+    result = verify_report(ReportVerificationInput("eval", 1, trusted, draft))
+    assert result.corrected and result.report.ranking.score == 0
+    assert result.report.strengths == []

@@ -18,32 +18,35 @@ Hiring decisions remain with people.
 - Communication: REST API and Server-Sent Events (SSE).
 - Individual PDF reports: ReportLab.
 
-## Six specialised agents
+## Twelve specialised agents
 
-1. **Resume Extraction Agent** parses documents and uses Codex to extract
-   structured candidate profiles with source quotes and page references.
-2. **Job Description Agent** uses Codex to extract requirements with source
-   evidence and applies structured reviewer overrides.
-3. **Validation Agent** checks quotes, fields and dates against source text.
-   It uses Codex for ambiguous cases and allows one targeted extraction retry
-   for an affected candidate. It distinguishes missing information from failed extraction.
-4. **Skill Matching Agent** checks exact terms and aliases, uses local
-   similarity to discover candidates for matching, and uses Codex to verify
-   ambiguous cases in context. It distinguishes verified, transferable and
-   not-evidenced skills, and identifies relevant and irrelevant experience.
-5. **Ranking Agent** uses deterministic Python to compute scores, category
-   contributions and final ranks from validated matching results.
-6. **Report Agent** uses Codex to select or summarize validated evidence for
-   human review. It injects scores, ranks and factual fields from the
-   immutable ranked snapshot. If narrative inference fails, it returns an
-   explicitly labelled deterministic report from the verified data.
+1. **Resume Extraction Agent** uses Codex to extract structured profiles from parsed text.
+2. **Job Description Agent** uses Codex to extract requirements and supporting quotes.
+3. **Evidence Verification Agent** checks sources, dates and claims and flags recoverable errors.
+   Its stable wire ID is `validation`.
+4. **Skill Matching Agent** matches verified skills and qualifications using exact, local semantic
+   and contextual checks. It distinguishes transferable skills from verified matches.
+5. **Ranking Agent** computes scores, contributions and tie-breaks in Python.
+6. **Report Generation Agent** uses Codex to select verified candidate facts for human review.
+7. **Document Parsing Agent** extracts and redacts PDF, DOCX, TXT and scanned document text,
+   preserves page references, and serves cached profiles when available.
+8. **Skill Normalisation Agent** resolves curated aliases and merges equivalent skill evidence.
+   It preserves distinct technology identities such as Java and JavaScript.
+9. **Missing Information Agent** identifies absent or incomplete evidence and distinguishes
+   those findings from failed extraction.
+10. **Experience Analysis Agent** uses Codex to assess ambiguous roles and calculates
+    job-relevant durations from verified dates in Python without double-counting overlaps.
+11. **Report Verification Agent** checks claims, citations and scores against the verified
+    profile and ranking, correcting invalid drafts with a labelled deterministic report.
+12. **Supervisor Agent** defines the work plan and parsing concurrency, routes one targeted
+    retry when recoverable, and reconciles rankings, reports and failures before publication.
 
-Use LangGraph to run extraction and JD analysis concurrently when possible,
-join for validation, route a bounded retry when indicated, then run matching,
-ranking and reporting. Each agent has typed inputs and outputs, explicit state
-transitions, traceable evidence, execution status, duration and error handling.
-Persist and stream real progress, cache hits, retries and terminal outcomes.
-Isolate candidate-level failures and surface them in evaluation results.
+LangGraph runs document parsing and job analysis concurrently. It verifies the
+extracted evidence before running skill matching and experience analysis in
+parallel, then checks missing information, ranks, generates and verifies reports.
+Persist real durations, failures, cache hits and execution events for all agents.
+Stable API clients use the original six-agent view. The optional expanded view
+is documented in [the integration note](backend/AGENT_VIEWS.md).
 
 ## Scoring and reranking
 

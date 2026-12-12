@@ -66,7 +66,7 @@ and serves the shared OpenAPI JSON at `/openapi.json`.
 | `backend/main.py` | 11 REST operations, CORS, errors, SSE replay and PDF export |
 | `backend/workflow.py` | Typed LangGraph pipeline, conditional extraction retry, events, metrics and version snapshots |
 | `backend/services/codex_provider.py` | Authenticated subprocess integration, strict responses, isolation probe, timeouts, retries, cache and telemetry |
-| `backend/agents/` | Exactly six specialized agents. Python computes scores and stable ranks. |
+| `backend/agents/` | Twelve specialized agents. See [agent views](AGENT_VIEWS.md). Python computes scores and stable ranks. |
 | `backend/storage.py` | SQLAlchemy SQLite, document and profile persistence, versions, events and embedding/inference caches |
 | `backend/benchmark.py` | Real-inference synthetic and Lahari benchmark runner |
 | `backend/tests/` | Unit and contract integration checks with labelled test doubles where needed |
@@ -82,7 +82,7 @@ fallback. A failed extraction is isolated to its candidate.
 
 ## Verified results and limits
 
-- 22 automated tests passed at this handoff. Live Uvicorn, the published
+- 22 automated tests passed before the twelve-agent upgrade. Live Uvicorn, the published
   contract, authenticated structured Codex inference, scanned PDF OCR, local
   MiniLM encoding and SQLite vector caching were checked.
 - The first 10-resume live run extracted all 10 profiles and ranked 8 because

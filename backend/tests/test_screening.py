@@ -73,7 +73,7 @@ class SyntheticProvider:
                 minimumMonths=24, requirement=dict(id="r2", text="At least 2 years of relevant experience",
                 source="job_description", evidenceIds=["e1"])), education=[], responsibilities=[],
                 projectExpectations=[], evidence=[dict(id="e1", quote=text, source="job_description", page=None)])
-        elif agent == "skill_matching":
+        elif agent in ("skill_matching", "experience_analysis"):
             result = dict(decisions=[dict(optionId=option["optionId"], classification="unsupported")
                                      for option in data["options"]])
         elif agent == "report":
@@ -161,7 +161,7 @@ def test_upload_rank_report_rerank_and_cache(tmp_path, monkeypatch):
         def no_reparse(*_):
             pytest.fail("Unchanged resume was reparsed")
 
-        monkeypatch.setattr("backend.workflow.parse_resume", no_reparse)
+        monkeypatch.setattr("backend.workflow.parse_document", no_reparse)
         rerank = client.post(path + "/rerank", json={"baseVersion": 1, "overrides": {"mandatorySkills": ["JavaScript"]}})
         assert rerank.status_code == 202
         assert read_events(client, path, 2)[-1]["type"] == "evaluation_completed"

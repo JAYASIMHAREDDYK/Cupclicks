@@ -7,7 +7,7 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -16,7 +16,7 @@ from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse, Response, StreamingResponse
 
-from backend.schemas import CreateEvaluation, CreateJob, Id, Rerank, ScoringWeights
+from backend.schemas import LEGACY_AGENTS, CreateEvaluation, CreateJob, Id, Rerank, ScoringWeights
 from backend.services.codex_provider import CodexInferenceProvider, InferenceError
 from backend.services.documents import MAX_BYTES, cleaned_filename, upload_type
 from backend.services.embeddings import Embeddings
@@ -27,6 +27,9 @@ from backend.workflow import EvaluationRun
 LOGGER = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[1]
 VersionQuery = Annotated[int | None, Query(ge=1)]
+AgentView = Annotated[Literal["legacy", "expanded"], Query()]
+LEGACY_FAILURE_AGENTS = {"document_parsing": "resume_extraction", "experience_analysis": "skill_matching"}
+
 
 
 def error_response(status, code, message, details=None):
@@ -183,7 +186,7 @@ def create_app(*, db_path=None, provider_factory=CodexInferenceProvider, embeddi
         return start(app.state.store.create_version(payload.jobId, payload.documentIds))
 
     @app.get("/api/evaluations/{id}/stream")
-    async def stream(id: Id, version: VersionQuery = None,
+    async def stream(id: Id, version: VersionQuery = None, agentView: AgentView = "legacy",
                      last_event_id: Annotated[int | None, Header(alias="Last-Event-ID", ge=0)] = None):
         selected = app.state.store.version(id, version)
 
@@ -200,6 +203,8 @@ def create_app(*, db_path=None, provider_factory=CodexInferenceProvider, embeddi
                             return
                 for event in items:
                     cursor = event["sequence"]
+                    if agentView == "legacy" and event["agent"] is not None and event["agent"] not in LEGACY_AGENTS:
+                        continue
                     yield f'event: workflow\nid: {cursor}\ndata: {json.dumps(event, separators=(",", ":"))}\n\n'
                     if event["type"] in ("evaluation_completed", "evaluation_failed"):
                         return
@@ -212,8 +217,13 @@ def create_app(*, db_path=None, provider_factory=CodexInferenceProvider, embeddi
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     @app.get("/api/evaluations/{id}/rankings")
-    async def rankings(id: Id, version: VersionQuery = None):
-        return results(id, version)["rankings"]
+    async def rankings(id: Id, version: VersionQuery = None, agentView: AgentView = "legacy"):
+        snapshot = results(id, version)["rankings"]
+        if agentView == "legacy":
+            failures = [failure | {"agent": LEGACY_FAILURE_AGENTS.get(failure["agent"], failure["agent"])}
+                        for failure in snapshot["candidateFailures"]]
+            return snapshot | {"candidateFailures": failures}
+        return snapshot
 
     @app.get("/api/candidates/{id}")
     async def candidate(id: Id):
@@ -255,9 +265,18 @@ def create_app(*, db_path=None, provider_factory=CodexInferenceProvider, embeddi
                         headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
     @app.get("/api/evaluations/{id}/metrics")
-    async def metrics(id: Id, version: VersionQuery = None):
+    async def metrics(id: Id, version: VersionQuery = None, agentView: AgentView = "legacy"):
         current = app.state.store.version(id, version)
-        return app.state.store.get("metrics", Store.key(current)) or default_metrics(current)
+        metrics = app.state.store.get("metrics", Store.key(current)) or default_metrics(current)
+        if agentView == "expanded":
+            return metrics
+        rows = {row["agent"]: row for row in metrics["agents"]}
+        for expanded, legacy in LEGACY_FAILURE_AGENTS.items():
+            if expanded in rows and legacy in rows:
+                source, target = rows[expanded]["counts"], rows[legacy]["counts"]
+                for field in ("inferenceCalls", "inferenceLatencyMs", "inferenceCacheHits", "profileCacheHits"):
+                    target[field] += source[field]
+        return metrics | {"agents": [rows[name] for name in LEGACY_AGENTS]}
 
     return app
 

@@ -117,24 +117,17 @@ class ValidationResult:
     retry_fields: tuple[str, ...]
 
 
-async def validate_profile(profile, pages, scoring_date, infer) -> ValidationResult:
-    from backend.agents.matching import mentions
+async def verify_profile(profile, pages, scoring_date, infer) -> ValidationResult:
+    from backend.agents.normalisation import mentions
 
     data = profile.model_dump()
     verified = evidence_map(data["evidence"], pages, "resume")
     issues = []
-    missing = []
     ambiguous = []
 
     def issue(field, reason, detail, refs):
         issues.append(dict(field=field, reason=reason, detail=detail, evidenceIds=refs))
 
-    def flag(field, reason="not_stated"):
-        missing.append(dict(field=field, reason=reason,
-                            detail="No verified value is available for this field."))
-
-    if data["name"] is None:
-        flag("name")
     for group, fact_fields in FACT_FIELDS.items():
         records = []
         for index, item in enumerate(data[group]):
@@ -169,7 +162,6 @@ async def validate_profile(profile, pages, scoring_date, infer) -> ValidationRes
                     or (end and item["ongoing"] is True)):
                     issue(path, "contradictory_dates", "Employment start, end or current status conflict.", refs)
                     item.update(startDate=None, endDate=None, ongoing=None)
-                    flag(f"{path}/dates", "contradictory")
                 interval = employment_interval(item, scoring_date)
                 calculated = interval[1] - interval[0] if interval is not None else None
                 old = item["durationMonths"]
@@ -179,8 +171,6 @@ async def validate_profile(profile, pages, scoring_date, infer) -> ValidationRes
                     issue(f"{path}/durationMonths", "invalid_duration",
                           "Duration could not be verified from source evidence.", refs)
                 item["durationMonths"] = min(calculated, 1200) if calculated is not None else old if explicit else None
-                if item["startDate"] is None or (item["endDate"] is None and not item["ongoing"]):
-                    flag(f"{path}/dates", "incomplete")
             if "skills" in item:
                 item["skills"] = list(dict.fromkeys(skill for skill in item["skills"] if mentions(skill, quote)))
             if all(item[key] is None for key in PRIMARY[group]):
@@ -211,10 +201,8 @@ async def validate_profile(profile, pages, scoring_date, infer) -> ValidationRes
                 issue(path, "unsupported_claim", "Description was not verified.", item["evidenceIds"])
     for group in FACT_FIELDS:
         data[group] = [item for item in data[group] if any(item[key] is not None for key in PRIMARY[group])]
-        if not data[group]:
-            flag(group)
     data.update(evidence=list(verified.values()), validationIssues=issues,
-                missingInformation=list({(item["field"], item["reason"]): item for item in missing}.values()))
+                missingInformation=[])
     source_text = "\n".join(page["text"] for page in pages)
 
     def could_recover(issue):
@@ -237,6 +225,15 @@ async def validate_profile(profile, pages, scoring_date, infer) -> ValidationRes
 
     retry_fields = tuple(dict.fromkeys(issue["field"] for issue in issues if could_recover(issue)))
     return ValidationResult(CandidateProfile.model_validate(data), retry_fields)
+
+
+async def validate_profile(profile, pages, scoring_date, infer) -> ValidationResult:
+    """Compatibility helper for callers expecting evidence and completeness checks."""
+    from backend.agents.missing_information import MissingInformationInput, detect_missing
+
+    result = await verify_profile(profile, pages, scoring_date, infer)
+    findings = detect_missing(MissingInformationInput(result.profile)).findings
+    return ValidationResult(result.profile.model_copy(update={"missingInformation": findings}), result.retry_fields)
 
 
 PROTECTED = re.compile(
@@ -262,7 +259,7 @@ def validate_job(requirements, source):
         if not job_requirement_allowed(item["text"]) or not job_requirement_allowed(quote):
             return None
         if group in ("mandatorySkills", "preferredSkills"):
-            from backend.agents.matching import alternatives, mentions, normalize_job_skill
+            from backend.agents.normalisation import alternatives, mentions, normalize_job_skill
             item = item | {"text": normalize_job_skill(item["text"])}
             if not all(mentions(term, quote) for term in alternatives(item["text"])):
                 return None

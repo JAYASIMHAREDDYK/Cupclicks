@@ -1,4 +1,4 @@
-"""A persisted screening run driven by six LangGraph agents."""
+"""A persisted screening run driven by twelve LangGraph agents."""
 
 import asyncio
 from dataclasses import dataclass
@@ -10,13 +10,19 @@ from langgraph.graph import END, START, StateGraph
 
 from backend.agents.extraction import ExtractionInput, extract
 from backend.agents.job import analyze_job, apply_overrides
-from backend.agents.matching import ContextBatcher, MatchingInput, match
+from backend.agents.experience import ExperienceInput, ExperienceResult, analyze_experience
+from backend.agents.matching import ContextBatcher, MatchingInput, match_skills
+from backend.agents.missing_information import MissingInformationInput, detect_missing
+from backend.agents.normalisation import NormalisationInput, normalise_skills
+from backend.agents.parsing import ParsingInput, parse_document
+from backend.agents.report_verification import ReportVerificationInput, verify_report
+from backend.agents.supervisor import PublicationInput, SupervisionInput, SupervisionPlan, Supervisor
 from backend.agents.ranking import RankingInput, compare_rankings, rank
 from backend.agents.report import ReportInput, report_batch
-from backend.agents.validation import ValidationResult, validate_job, validate_profile
+from backend.agents.validation import ValidationResult, validate_job, verify_profile
 from backend.schemas import CandidateMatches, CandidateProfile, JobRequirements, Ranking, RankingsResponse, ScoringWeights
 from backend.services.codex_provider import InferenceError
-from backend.services.documents import ResumeText, parse_resume, redact
+from backend.services.documents import ResumeText, redact
 from backend.storage import default_metrics, utc_now
 
 PROFILE_VERSION = "resume-validation-v3"
@@ -30,13 +36,19 @@ class Unverified:
 
 
 class State(TypedDict, total=False):
+    plan: SupervisionPlan
+    sources: dict[str, tuple[str, ResumeText]]
     extracted: dict[str, Unverified]
     cached: dict[str, CandidateProfile]
     raw_requirements: JobRequirements
     requirements: JobRequirements
     retries: dict[str, ValidationResult]
     profiles: dict[str, CandidateProfile]
+    matching_profiles: dict[str, CandidateProfile]
+    skill_matches: dict[str, CandidateMatches]
+    experience: dict[str, ExperienceResult]
     matches: dict[str, CandidateMatches]
+    screened_profiles: dict[str, CandidateProfile]
     rankings: list[Ranking]
     reports: dict[str, dict]
 
@@ -50,7 +62,7 @@ class EvaluationRun:
         self.metrics = default_metrics(version)
         self.started = {}
         self.failures = {}
-        self.parse_slots = asyncio.Semaphore(2)
+        self.supervisor = Supervisor()
         self.clock = time.monotonic()
 
     def _emit(self, kind, *, agent=None, candidate=None, duration=None, error=None, results=None):
@@ -102,46 +114,67 @@ class EvaluationRun:
 
     def candidate_failure(self, candidate, agent, exc):
         error = exc.as_dict()
-        self.failures[candidate] = dict(candidateId=candidate, documentId=candidate, agent=agent, error=error)
+        self.failures.setdefault(candidate, dict(candidateId=candidate, documentId=candidate, agent=agent, error=error))
         self._emit("agent_failed", agent=agent, candidate=candidate, error=error)
 
-    async def extraction(self, state):
-        name = "resume_extraction"
+    async def supervise(self, state):
+        self.begin("supervisor")
+        plan = self.supervisor.prepare(SupervisionInput(tuple(self.version["documentIds"]), self.previous is not None))
+        return {"plan": plan}
+
+    async def parsing(self, state):
+        name = "document_parsing"
         self.begin(name)
-        extracted, cached = {}, {}
-        if self.previous is not None:
-            for doc_id in self.version["documentIds"]:
+        plan = state["plan"]
+        sources, cached = {}, {}
+        if plan.reuse_previous_profiles:
+            for doc_id in plan.document_ids:
                 profile = self.previous["profiles"].get(doc_id)
                 if profile:
                     cached[doc_id] = CandidateProfile.model_validate(profile)
                     self.profile_cache_hit(name, doc_id)
                 else:
                     old = next(row for row in self.previous["rankings"]["candidateFailures"] if row["candidateId"] == doc_id)
-                    self.candidate_failure(doc_id, name, InferenceError(**old["error"]))
+                    self.candidate_failure(doc_id, old["agent"], InferenceError(**old["error"]))
                 self.progress(name, doc_id)
         else:
-            async def analyze(doc_id):
+            async def parse(doc_id):
                 doc = self.store.document(doc_id)
                 extension = PurePath(doc["metadata"]["filename"]).suffix.casefold()
                 key = f'{PROFILE_VERSION}:{getattr(self.provider, "model", None)}:{extension}:{doc["digest"]}'
                 if existing := self.store.get("profile", key):
                     cached[doc_id] = CandidateProfile.model_validate(existing | {"candidateId": doc_id})
                     self.profile_cache_hit(name, doc_id)
-                    self.progress(name, doc_id)
-                    return
-                try:
-                    async with self.parse_slots:
-                        source = await asyncio.to_thread(parse_resume, doc["metadata"]["filename"], doc["data"])
-                    profile = await extract(ExtractionInput(doc_id, source), self.infer(name, doc_id))
-                    extracted[doc_id] = Unverified(key, source, profile)
-                except InferenceError as exc:
-                    self.candidate_failure(doc_id, name, exc)
+                else:
+                    try:
+                        async with plan.parsing_slots:
+                            source = await asyncio.to_thread(parse_document, ParsingInput(doc["metadata"]["filename"], doc["data"]))
+                        sources[doc_id] = (key, source)
+                    except InferenceError as exc:
+                        self.candidate_failure(doc_id, name, exc)
                 self.progress(name, doc_id)
             async with asyncio.TaskGroup() as pool:
-                for doc_id in self.version["documentIds"]:
-                    pool.create_task(analyze(doc_id))
+                for doc_id in plan.document_ids:
+                    pool.create_task(parse(doc_id))
         self.done(name)
-        return {"extracted": extracted, "cached": cached}
+        return {"sources": sources, "cached": cached}
+
+    async def extraction(self, state):
+        name = "resume_extraction"
+        self.begin(name)
+        extracted = {}
+        async def analyze(doc_id, key, source):
+            try:
+                profile = await extract(ExtractionInput(doc_id, source), self.infer(name, doc_id))
+                extracted[doc_id] = Unverified(key, source, profile)
+            except InferenceError as exc:
+                self.candidate_failure(doc_id, name, exc)
+            self.progress(name, doc_id)
+        async with asyncio.TaskGroup() as pool:
+            for doc_id, (key, source) in state["sources"].items():
+                pool.create_task(analyze(doc_id, key, source))
+        self.done(name)
+        return {"extracted": extracted}
 
     async def jd(self, state):
         name = "job_description"
@@ -175,7 +208,7 @@ class EvaluationRun:
 
         async def validate(doc_id, unverified):
             try:
-                outcome = await validate_profile(unverified.profile, unverified.source.pages,
+                outcome = await verify_profile(unverified.profile, unverified.source.pages,
                                                  self.version["scoringDate"], self.infer(name, doc_id))
             except InferenceError as exc:
                 self.candidate_failure(doc_id, name, exc)
@@ -232,7 +265,7 @@ class EvaluationRun:
             retry = state["extracted"][doc_id]
             outcome = initial
             try:
-                verified = await validate_profile(retry.profile, retry.source.pages,
+                verified = await verify_profile(retry.profile, retry.source.pages,
                                                   self.version["scoringDate"], self.infer(name, doc_id))
                 original = initial.profile
                 refreshed = verified.profile
@@ -252,25 +285,67 @@ class EvaluationRun:
         self.done(name)
         return {"profiles": profiles}
 
-    async def match(self, state):
-        name = "skill_matching"
+    async def normalise(self, state):
+        name = "skill_normalisation"
+        self.begin(name)
+        output = normalise_skills(NormalisationInput(state["profiles"], state["requirements"]))
+        profiles = {key: profile.model_copy(update={"skills": output.skills[key]})
+                    for key, profile in state["profiles"].items()}
+        self._agent(name)["counts"]["processedCandidates"] = len(profiles)
+        self.done(name)
+        return {"matching_profiles": profiles, "requirements": output.requirements}
+
+    async def assess(self, state, name, fn, result_field, profile_field):
         self.begin(name)
         output = {}
-
         async with ContextBatcher(self.infer(name)) as batcher:
             async def candidate(doc_id, profile):
-                result = await match(MatchingInput(profile, state["requirements"], self.version["scoringDate"]),
-                                     self.embeddings, batcher.verify)
-                output[doc_id] = result.matches
+                result = await fn(profile, batcher.verify)
+                output[doc_id] = result
                 if result.failure:
                     self.candidate_failure(doc_id, name, result.failure)
                 self.progress(name, doc_id)
-
             async with asyncio.TaskGroup() as pool:
-                for doc_id, profile in state["profiles"].items():
+                for doc_id, profile in state[profile_field].items():
                     pool.create_task(candidate(doc_id, profile))
         self.done(name)
-        return {"matches": output}
+        return {result_field: output}
+
+    async def match(self, state):
+        async def evaluate(profile, infer):
+            return await match_skills(MatchingInput(profile, state["requirements"], self.version["scoringDate"]),
+                                      self.embeddings, infer)
+        output = await self.assess(state, "skill_matching", evaluate, "skill_matches", "matching_profiles")
+        return {"skill_matches": {doc: result.matches for doc, result in output["skill_matches"].items()}}
+
+    async def experience(self, state):
+        async def evaluate(profile, infer):
+            return await analyze_experience(ExperienceInput(profile, state["requirements"],
+                                            self.version["scoringDate"]), infer)
+        return await self.assess(state, "experience_analysis", evaluate, "experience", "profiles")
+
+    async def missing(self, state):
+        name = "missing_information"
+        self.begin(name)
+        profiles, matches = {}, {}
+        for doc_id in state["plan"].document_ids:
+            profile = state["profiles"].get(doc_id)
+            if profile is None:
+                # Failed extraction has its own persisted failure record, never a list of absent claims.
+                detect_missing(MissingInformationInput(None))
+                self.progress(name, doc_id)
+                continue
+            roles = state["experience"][doc_id]
+            match = state["skill_matches"][doc_id].model_copy(update={
+                "employment": roles.employment, "relevantExperienceMonths": roles.months,
+            })
+            findings = detect_missing(MissingInformationInput(profile, state["requirements"], match))
+            profiles[doc_id] = profile.model_copy(update={"missingInformation": findings.findings})
+            self.save_profile(doc_id, profiles[doc_id])
+            matches[doc_id] = match
+            self.progress(name, doc_id)
+        self.done(name)
+        return {"screened_profiles": profiles, "matches": matches}
 
     async def ranking(self, state):
         name = "ranking"
@@ -291,7 +366,7 @@ class EvaluationRun:
         rankings = state["rankings"]
 
         async def batch(ranked):
-            inputs = [ReportInput(state["profiles"][item.candidateId], item) for item in ranked]
+            inputs = [ReportInput(state["screened_profiles"][item.candidateId], item) for item in ranked]
             for item in await report_batch(self.version, inputs, self.infer(name)):
                 output[item.candidateId] = item.model_dump()
                 if item.narrativeFailure:
@@ -305,22 +380,60 @@ class EvaluationRun:
         self.done(name)
         return {"reports": output}
 
+    async def verify_reports(self, state):
+        name = "report_verification"
+        self.begin(name)
+        reports = {}
+        for ranking in state["rankings"]:
+            doc_id = ranking.candidateId
+            result = verify_report(ReportVerificationInput(
+                self.version["evaluationId"], self.version["version"],
+                ReportInput(state["screened_profiles"][doc_id], ranking), state["reports"].get(doc_id),
+            ))
+            reports[doc_id] = result.report.model_dump()
+            if result.corrected:
+                self._emit("agent_failed", agent=name, candidate=doc_id,
+                           error=result.report.narrativeFailure.model_dump())
+            self.progress(name, doc_id)
+        self.done(name)
+        return {"reports": reports}
+
+    async def approve(self, state):
+        name = "supervisor"
+        self.supervisor.publish(PublicationInput(
+            state["plan"].document_ids, tuple(row.candidateId for row in state["rankings"]),
+            tuple(state["reports"]), tuple(self.failures),
+        ))
+        self._agent(name)["counts"]["processedCandidates"] = len(state["plan"].document_ids)
+        self.done(name)
+        return {}
+
     def graph(self):
         graph = StateGraph(State)
-        stages = {"extract": self.extraction, "jd": self.jd, "validate": self.validation,
-                  "retry": self.targeted_retry, "revalidate": self.revalidate,
-                  "match": self.match, "rank": self.ranking, "report": self.reports}
+        stages = {"supervise": self.supervise, "parse": self.parsing, "extract": self.extraction,
+                  "jd": self.jd, "verify": self.validation, "retry": self.targeted_retry,
+                  "reverify": self.revalidate, "normalise": self.normalise, "experience": self.experience,
+                  "match": self.match, "missing": self.missing, "rank": self.ranking, "report": self.reports,
+                  "verify_reports": self.verify_reports, "approve": self.approve}
         for name, node in stages.items():
             graph.add_node(name, node)
-        graph.add_edge(START, "extract")
-        graph.add_edge(START, "jd")
-        graph.add_edge(["extract", "jd"], "validate")
-        graph.add_conditional_edges("validate", lambda state: bool(state["retries"]), {True: "retry", False: "match"})
-        graph.add_edge("retry", "revalidate")
-        graph.add_edge("revalidate", "match")
-        graph.add_edge("match", "rank")
+        graph.add_edge(START, "supervise")
+        graph.add_edge("supervise", "parse")
+        graph.add_edge("supervise", "jd")
+        graph.add_edge("parse", "extract")
+        graph.add_edge(["extract", "jd"], "verify")
+        graph.add_conditional_edges("verify", lambda state: self.supervisor.route(state["retries"]),
+                                    {"retry": "retry", "ready": "normalise"})
+        graph.add_edge("retry", "reverify")
+        graph.add_edge("reverify", "normalise")
+        graph.add_edge("normalise", "match")
+        graph.add_edge("normalise", "experience")
+        graph.add_edge(["match", "experience"], "missing")
+        graph.add_edge("missing", "rank")
         graph.add_edge("rank", "report")
-        graph.add_edge("report", END)
+        graph.add_edge("report", "verify_reports")
+        graph.add_edge("verify_reports", "approve")
+        graph.add_edge("approve", END)
         return graph.compile()
 
     def finish(self, state):

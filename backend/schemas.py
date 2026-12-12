@@ -8,7 +8,10 @@ JobDescription = Annotated[str, StringConstraints(min_length=1, max_length=40000
 Weight = Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
 Months = Annotated[int, Field(ge=0, le=1200)]
 CATEGORIES = ("mandatorySkills", "relevantExperience", "preferredSkills", "relevantProjects", "education")
-AGENTS = ("resume_extraction", "job_description", "validation", "skill_matching", "ranking", "report")
+LEGACY_AGENTS = ("resume_extraction", "job_description", "validation", "skill_matching", "ranking", "report")
+AGENTS = ("supervisor", "document_parsing", "resume_extraction", "job_description", "validation",
+          "skill_normalisation", "skill_matching", "experience_analysis", "missing_information",
+          "ranking", "report", "report_verification")
 
 
 class Record(BaseModel):
@@ -289,7 +292,9 @@ class Report(Record):
     generatedAt: str
 
 
-Agent = Literal["resume_extraction", "job_description", "validation", "skill_matching", "ranking", "report"]
+Agent = Literal["resume_extraction", "job_description", "validation", "skill_matching", "ranking", "report",
+                "document_parsing", "skill_normalisation", "missing_information", "experience_analysis",
+                "report_verification", "supervisor"]
 EvaluationStatus = Literal["queued", "running", "completed", "failed"]
 VersionNumber = Annotated[int, Field(ge=1)]
 CandidateCount = Annotated[int, Field(ge=0, le=20)]

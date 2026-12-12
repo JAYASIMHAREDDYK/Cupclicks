@@ -2,13 +2,14 @@
 
 from dataclasses import dataclass
 
-from backend.schemas import CandidateProfile, JobRequirements, MissingInformation
+from backend.schemas import CandidateMatches, CandidateProfile, JobRequirements, MissingInformation
 
 
 @dataclass(frozen=True)
 class MissingInformationInput:
     profile: CandidateProfile | None
     requirements: JobRequirements | None = None
+    matches: CandidateMatches | None = None
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,13 @@ def detect_missing(item: MissingInformationInput) -> MissingInformationResult:
     if item.requirements and item.requirements.relevantExperience and profile.employment:
         if all(role.durationMonths is None for role in profile.employment):
             flag("employment/durationMonths", "incomplete")
+    if item.matches is not None:
+        for skill in item.matches.skills:
+            if skill.priority == "mandatory" and skill.matchType == "not_evidenced":
+                flag(f"requirements/{skill.requirementId}", "incomplete")
+        for qualification in item.matches.education:
+            if qualification.status == "not_evidenced":
+                flag(f"requirements/{qualification.requirementId}", "incomplete")
     # Preserve existing evidence-backed findings on older cached profiles.
     for finding in profile.missingInformation:
         if finding.field not in findings or finding.reason == "contradictory":

@@ -204,7 +204,7 @@ async def test_validation_drops_unsupported_claims_and_flags_missing_information
     assert result.profile.skills == []
     assert {x.reason for x in result.profile.validationIssues} == {"unsupported_claim", "invalid_evidence"}
     assert {x.field for x in result.profile.missingInformation} >= {"skills", "education", "name"}
-    assert len(result.retry_fields) == 2
+    assert result.retry_fields == ("skills/1",)
 
 
 def test_parse_pdf_docx_and_prompt_redaction():
@@ -297,7 +297,7 @@ def test_targeted_retry_and_candidate_failure_isolation(tmp_path):
             result = await super().infer(agent, instructions, data, schema, observe)
             if agent == "resume_extraction" and not data["retryFields"]:
                 payload = result.model_dump()
-                payload["skills"].append({"name": "Astronomy", "evidenceIds": ["e1"]})
+                payload["skills"][0]["evidenceIds"] = ["unlinked"]
                 return schema.model_validate(payload)
             return result
 

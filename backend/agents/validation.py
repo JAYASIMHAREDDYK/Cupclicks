@@ -215,7 +215,28 @@ async def validate_profile(profile, pages, scoring_date, infer) -> ValidationRes
             flag(group)
     data.update(evidence=list(verified.values()), validationIssues=issues,
                 missingInformation=list({(item["field"], item["reason"]): item for item in missing}.values()))
-    return ValidationResult(CandidateProfile.model_validate(data), tuple(dict.fromkeys(issue["field"] for issue in issues)))
+    source_text = "\n".join(page["text"] for page in pages)
+
+    def could_recover(issue):
+        if issue["reason"] == "invalid_evidence":
+            return True
+        parts = issue["field"].split("/")
+        if issue["reason"] != "unsupported_claim" or len(parts) != 3:
+            return False
+        group, index, field = parts
+        if field == "description":
+            return False
+        original = getattr(getattr(profile, group)[int(index)], field)
+        if group == "skills":
+            return mentions(original, source_text)
+        if field in ("startDate", "endDate"):
+            return date_supported(original, source_text)
+        if field == "ongoing":
+            return bool(re.search(r"\b(?:present|current|ongoing|now|today)\b", normalize(source_text)))
+        return contains(original, source_text)
+
+    retry_fields = tuple(dict.fromkeys(issue["field"] for issue in issues if could_recover(issue)))
+    return ValidationResult(CandidateProfile.model_validate(data), retry_fields)
 
 
 PROTECTED = re.compile(

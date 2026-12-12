@@ -19,7 +19,7 @@ from backend.services.codex_provider import InferenceError
 from backend.services.documents import ResumeText, parse_resume, redact
 from backend.storage import default_metrics, utc_now
 
-PROFILE_VERSION = "resume-validation-v2"
+PROFILE_VERSION = "resume-validation-v3"
 
 
 @dataclass(frozen=True)

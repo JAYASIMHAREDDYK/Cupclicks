@@ -103,7 +103,7 @@ export function TopStatusBar({
 
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3.5 py-2.5 sm:px-5">
         {/* Brand Wordmark */}
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => handleMobileSelect('landing')}
@@ -122,7 +122,7 @@ export function TopStatusBar({
         </div>
 
         {/* Desktop Floating Pill Dock */}
-        <div className="hidden lg:block">
+        <div className="hidden min-w-0 lg:block">
           <Sidebar
             activeTab={activeTab}
             onSelectTab={onSelectTab}
@@ -136,8 +136,8 @@ export function TopStatusBar({
         {/* Right Controls + Mobile Drawer Toggle */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {evaluation && (
-            <div className="hidden items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-1 text-xs xl:flex">
-              <span className="font-mono text-[11px] text-stone-700">
+            <div className="hidden items-center gap-2 rounded-full border border-stone-200 bg-white px-2.5 py-1 text-xs 2xl:flex">
+              <span className="max-w-[104px] truncate font-mono text-[11px] text-stone-700" title={evaluation.evaluationId}>
                 {evaluation.evaluationId}
               </span>
               <Badge variant="outline" className="text-[10px]">
@@ -152,7 +152,7 @@ export function TopStatusBar({
           )}
 
           {streamStatus !== 'idle' && (
-            <div className="hidden items-center gap-1.5 sm:flex">
+            <div className="hidden items-center gap-1.5 2xl:flex">
               <Badge
                 variant={
                   streamStatus === 'connected'

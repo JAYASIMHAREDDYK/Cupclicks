@@ -58,3 +58,15 @@ def test_report_verification_replaces_forged_score_and_claim():
     result = verify_report(ReportVerificationInput("eval", 1, trusted, draft))
     assert result.corrected and result.report.ranking.score == 0
     assert result.report.strengths == []
+
+
+def test_supervisor_rejects_incomplete_publication():
+    import pytest
+    from backend.agents.supervisor import PublicationInput, Supervisor
+    from backend.services.codex_provider import InferenceError
+
+    supervisor = Supervisor()
+    assert supervisor.route(["doc"]) == "retry"
+    supervisor.publish(PublicationInput(("doc", "bad"), ("doc",), ("doc",), ("bad",)))
+    with pytest.raises(InferenceError):
+        supervisor.publish(PublicationInput(("doc",), ("doc",), (), ()))

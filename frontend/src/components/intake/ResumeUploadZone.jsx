@@ -51,7 +51,6 @@ export function ResumeUploadZone({
       counts.set(key, (counts.get(key) || 0) + 1);
       if (counts.get(key) > 1) dupes.add(item.id);
     }
-    // Also mark the first item if count > 1
     for (const item of files) {
       const key = `${item.file.name.toLowerCase()}::${item.file.size}`;
       if (counts.get(key) > 1) dupes.add(item.id);
@@ -119,7 +118,10 @@ export function ResumeUploadZone({
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
-          <CardTitle className="text-base">1. Bulk Resume Intake</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <span className="font-mono text-xs text-[#e6bc73]">01</span>
+            <span>Bulk Resume Intake</span>
+          </CardTitle>
           <CardDescription>
             Drag and drop 10–20 candidate resumes in PDF, DOCX, or UTF-8 TXT (max 10 MiB each).
           </CardDescription>
@@ -154,17 +156,22 @@ export function ResumeUploadZone({
               inputRef.current?.click();
             }
           }}
-          className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors ${
+          className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-9 text-center transition-all ${
             dragActive
-              ? 'border-blue-500 bg-blue-50/70'
-              : 'border-slate-300 bg-slate-50/60 hover:border-slate-400 hover:bg-slate-50'
-          } ${disabled || uploading ? 'pointer-events-none opacity-60' : ''}`}
+              ? 'border-[#f3f0e8] bg-[#f3f0e8]/[0.08]'
+              : 'border-white/20 bg-white/[0.02] hover:border-white/35 hover:bg-white/[0.04]'
+          } ${disabled || uploading ? 'pointer-events-none opacity-55' : ''}`}
         >
-          <UploadCloud className="h-8 w-8 text-blue-600" />
-          <p className="mt-2 text-sm font-medium text-slate-800">
-            Drop resume batch here, or <span className="text-blue-600 underline">browse files</span>
+          <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.06]">
+            <UploadCloud className="h-5 w-5 text-[#f3f0e8]" />
+          </div>
+          <p className="mt-3 text-sm font-medium text-[#f5f3ef]">
+            Drop resume batch here, or{' '}
+            <span className="font-serif italic text-[#f3f0e8] underline decoration-white/30 underline-offset-4">
+              browse files
+            </span>
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs text-[#f5f3ef]/55">
             Accepts .pdf, .docx, .txt · Atomic batch upload via POST /api/resumes/upload
           </p>
           <input
@@ -182,10 +189,10 @@ export function ResumeUploadZone({
         </div>
 
         {uploading && (
-          <div className="space-y-1.5 rounded-md border bg-slate-50 p-3">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-700">
+          <div className="space-y-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+            <div className="flex items-center justify-between text-xs font-medium text-[#f5f3ef]">
               <span>Uploading {files.length} resumes to backend...</span>
-              <span className="font-mono">{uploadProgress}%</span>
+              <span className="font-mono text-[#e6bc73]">{uploadProgress}%</span>
             </div>
             <Progress value={uploadProgress} />
           </div>
@@ -252,29 +259,29 @@ export function ResumeUploadZone({
         )}
 
         {files.length > 0 && (
-          <div className="max-h-72 overflow-y-auto rounded-lg border bg-white">
+          <div className="max-h-72 overflow-y-auto rounded-xl border border-white/10 bg-[#0b0c10]/90">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 border-b bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+              <thead className="sticky top-0 border-b border-white/10 bg-[#121319] text-[11px] uppercase tracking-wider text-[#f5f3ef]/55">
                 <tr>
-                  <th className="px-3 py-2">#</th>
-                  <th className="px-3 py-2">Filename</th>
-                  <th className="px-3 py-2">Format</th>
-                  <th className="px-3 py-2">Size</th>
-                  <th className="px-3 py-2">Status</th>
-                  <th className="px-3 py-2 text-right">Remove</th>
+                  <th className="px-3 py-2.5">#</th>
+                  <th className="px-3 py-2.5">Filename</th>
+                  <th className="px-3 py-2.5">Format</th>
+                  <th className="px-3 py-2.5">Size</th>
+                  <th className="px-3 py-2.5">Status</th>
+                  <th className="px-3 py-2.5 text-right">Remove</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-white/[0.06]">
                 {files.map((item, idx) => {
                   const ext = getExtension(item.file.name).replace('.', '').toUpperCase();
                   const isDupe = duplicateNames.has(item.id);
                   const stored = uploadedDocuments[idx];
                   return (
-                    <tr key={item.id} className="hover:bg-slate-50/80">
-                      <td className="px-3 py-2 font-mono text-slate-400">{idx + 1}</td>
-                      <td className="max-w-[220px] truncate px-3 py-2 font-medium text-slate-800">
+                    <tr key={item.id} className="hover:bg-white/[0.03]">
+                      <td className="px-3 py-2 font-mono text-[#f5f3ef]/40">{idx + 1}</td>
+                      <td className="max-w-[220px] truncate px-3 py-2 font-medium text-[#f5f3ef]">
                         <span className="inline-flex items-center gap-1.5">
-                          <FileText className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                          <FileText className="h-3.5 w-3.5 shrink-0 text-[#f5f3ef]/45" />
                           <span className="truncate">{item.file.name}</span>
                         </span>
                       </td>
@@ -283,7 +290,7 @@ export function ResumeUploadZone({
                           {ext}
                         </Badge>
                       </td>
-                      <td className="px-3 py-2 font-mono text-slate-500">
+                      <td className="px-3 py-2 font-mono text-[#f5f3ef]/55">
                         {formatBytes(item.file.size)}
                       </td>
                       <td className="px-3 py-2">
@@ -301,7 +308,7 @@ export function ResumeUploadZone({
                           onClick={() => removeFile(item.id)}
                           disabled={uploading}
                           aria-label={`Remove ${item.file.name}`}
-                          className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
+                          className="rounded-full p-1.5 text-[#f5f3ef]/45 transition-colors hover:bg-rose-500/15 hover:text-rose-300 disabled:opacity-40"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

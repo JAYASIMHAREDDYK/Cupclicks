@@ -5,7 +5,7 @@ export const Card = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
-      'rounded-lg border bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
+      'hg-glass rounded-2xl text-[#f5f3ef]',
       className
     )}
     {...props}
@@ -21,14 +21,14 @@ CardHeader.displayName = 'CardHeader';
 export const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn('text-base font-semibold leading-none tracking-tight text-slate-900', className)}
+    className={cn('text-base font-semibold leading-none tracking-tight text-[#f5f3ef]', className)}
     {...props}
   />
 ));
 CardTitle.displayName = 'CardTitle';
 
 export const CardDescription = React.forwardRef(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn('text-xs text-muted-foreground', className)} {...props} />
+  <p ref={ref} className={cn('text-xs text-[#f5f3ef]/60', className)} {...props} />
 ));
 CardDescription.displayName = 'CardDescription';
 

@@ -3,19 +3,19 @@ import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium transition-colors',
+  'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors',
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-primary text-primary-foreground',
-        secondary: 'border-transparent bg-secondary text-secondary-foreground',
-        outline: 'border-slate-200 bg-white text-slate-700',
-        success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-        warning: 'border-amber-200 bg-amber-50 text-amber-800',
-        destructive: 'border-rose-200 bg-rose-50 text-rose-800',
-        info: 'border-sky-200 bg-sky-50 text-sky-800',
-        codex: 'border-indigo-200 bg-indigo-50 text-indigo-800',
-        deterministic: 'border-cyan-200 bg-cyan-50 text-cyan-800',
+        default: 'border-transparent bg-[#f3f0e8] text-[#17161a]',
+        secondary: 'border-white/10 bg-white/[0.06] text-[#f5f3ef]/85',
+        outline: 'border-white/15 bg-transparent text-[#f5f3ef]/75',
+        success: 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300',
+        warning: 'border-amber-300/25 bg-amber-300/10 text-amber-200',
+        destructive: 'border-rose-400/25 bg-rose-400/10 text-rose-300',
+        info: 'border-sky-300/25 bg-sky-400/10 text-sky-300',
+        codex: 'border-violet-300/25 bg-violet-400/12 text-violet-200',
+        deterministic: 'border-cyan-300/25 bg-cyan-400/10 text-cyan-200',
       },
     },
     defaultVariants: {

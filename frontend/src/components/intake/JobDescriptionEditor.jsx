@@ -38,7 +38,7 @@ export function SkillTagInput({ label, values, onChange, placeholder }) {
 
   return (
     <div className="space-y-1.5">
-      <label className="text-xs font-medium text-slate-700">{label}</label>
+      <label className="text-xs font-medium text-[#f5f3ef]/80">{label}</label>
       <div className="flex gap-2">
         <Input
           value={draft}
@@ -60,13 +60,13 @@ export function SkillTagInput({ label, values, onChange, placeholder }) {
       {values.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pt-1">
           {values.map((tag) => (
-            <Badge key={tag} variant="secondary" className="gap-1 pr-1">
+            <Badge key={tag} variant="secondary" className="gap-1 pr-1.5">
               <span>{tag}</span>
               <button
                 type="button"
                 aria-label={`Remove ${tag}`}
                 onClick={() => onChange(values.filter((t) => t !== tag))}
-                className="rounded-sm p-0.5 hover:bg-slate-300"
+                className="rounded-full p-0.5 hover:bg-white/15"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -123,14 +123,17 @@ export function JobDescriptionEditor({
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
-          <CardTitle className="text-base">2. Job Description & Scoring Configuration</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <span className="font-mono text-xs text-[#e6bc73]">02</span>
+            <span>Job Description & Scoring Configuration</span>
+          </CardTitle>
           <CardDescription>
             Provide raw JD text plus optional structured reviewer overrides and category weights.
           </CardDescription>
         </div>
         {onLoadSampleJd && (
           <Button type="button" variant="outline" size="sm" onClick={onLoadSampleJd}>
-            <Sparkles className="h-3.5 w-3.5 text-blue-600" />
+            <Sparkles className="h-3.5 w-3.5 text-[#e6bc73]" />
             Load Benchmark JD
           </Button>
         )}
@@ -138,8 +141,8 @@ export function JobDescriptionEditor({
 
       <CardContent className="space-y-5">
         <div className="space-y-1.5">
-          <label htmlFor="jd-raw-text" className="text-xs font-medium text-slate-700">
-            Raw Job Description <span className="text-rose-600">*</span>
+          <label htmlFor="jd-raw-text" className="text-xs font-medium text-[#f5f3ef]/85">
+            Raw Job Description <span className="text-rose-300">*</span>
           </label>
           <Textarea
             id="jd-raw-text"
@@ -149,18 +152,18 @@ export function JobDescriptionEditor({
             placeholder="Paste the complete job description here. The Job Description Agent extracts structured requirements with verbatim quotes; fields below act as explicit reviewer overrides."
             className="font-sans text-xs leading-relaxed"
           />
-          <div className="flex justify-between text-[11px] text-muted-foreground">
+          <div className="flex justify-between text-[11px] text-[#f5f3ef]/50">
             <span>Max 40,000 characters</span>
             <span className="font-mono">{jdState.description.length} chars</span>
           </div>
         </div>
 
-        <div className="grid gap-4 rounded-lg border bg-slate-50/70 p-4 md:grid-cols-2">
+        <div className="grid gap-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4 md:grid-cols-2">
           <div className="md:col-span-2 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#f5f3ef]/75">
               Structured Requirement Overrides (Optional)
             </span>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-[11px] text-[#f5f3ef]/50">
               Leave blank to rely on Codex JD extraction
             </span>
           </div>
@@ -180,7 +183,7 @@ export function JobDescriptionEditor({
           />
 
           <div className="space-y-1.5">
-            <label htmlFor="min-exp-months" className="text-xs font-medium text-slate-700">
+            <label htmlFor="min-exp-months" className="text-xs font-medium text-[#f5f3ef]/80">
               Minimum Relevant Experience (Months)
             </label>
             <Input
@@ -217,13 +220,13 @@ export function JobDescriptionEditor({
           </div>
         </div>
 
-        <div className="space-y-3 rounded-lg border bg-white p-4">
+        <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#f5f3ef]/85">
                 Scoring Category Weights
               </span>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[11px] text-[#f5f3ef]/55">
                 Normalized automatically by Python Ranking Agent over applicable categories.
               </p>
             </div>
@@ -241,10 +244,10 @@ export function JobDescriptionEditor({
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {WEIGHT_LABELS.map((w) => (
               <div key={w.key} className="space-y-1">
-                <label htmlFor={`weight-${w.key}`} className="block text-[11px] font-medium text-slate-600">
+                <label htmlFor={`weight-${w.key}`} className="block text-[11px] font-medium text-[#f5f3ef]/70">
                   {w.label}
                 </label>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   <Input
                     id={`weight-${w.key}`}
                     type="number"
@@ -254,7 +257,7 @@ export function JobDescriptionEditor({
                     onChange={(e) => updateWeight(w.key, e.target.value)}
                     className="h-8 font-mono text-xs"
                   />
-                  <span className="text-xs text-slate-400">%</span>
+                  <span className="text-xs text-[#f5f3ef]/45">%</span>
                 </div>
               </div>
             ))}
@@ -270,8 +273,8 @@ export function JobDescriptionEditor({
         </div>
 
         {showStartButton && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-            <p className="text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+            <p className="text-xs text-[#f5f3ef]/55">
               Starts parallel Resume Extraction & JD Analysis followed by Validation, Skill Matching, Deterministic Ranking, and Report Synthesis.
             </p>
             <Button

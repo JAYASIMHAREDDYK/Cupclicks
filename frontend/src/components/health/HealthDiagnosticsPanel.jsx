@@ -31,13 +31,16 @@ export function HealthDiagnosticsPanel({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            Codex Runtime & Inference Health
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#e6bc73]">
+            Runtime Diagnostics
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#f5f3ef]">
+            Codex CLI & <span className="font-serif italic font-normal text-[#f3f0e8]">Inference Health</span>
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Live diagnostics from <code className="font-mono text-xs">GET /api/health</code>. All Codex CLI authentication remains strictly on the backend host.
+          <p className="mt-1 text-xs text-[#f5f3ef]/60">
+            Live diagnostics from <code className="font-mono">GET /api/health</code>. All Codex CLI authentication remains strictly on the backend host.
           </p>
         </div>
 
@@ -144,14 +147,14 @@ export function HealthDiagnosticsPanel({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-sm">
-              <ShieldCheck className="h-4 w-4 text-blue-600" />
+              <ShieldCheck className="h-4 w-4 text-emerald-300" />
               Security & Host Authentication Boundary
             </CardTitle>
             <CardDescription>
               Aligned with HireGraph AI inference isolation rules
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-2 text-xs text-slate-600">
+          <CardContent className="space-y-2 text-xs text-[#f5f3ef]/70">
             <p>
               • This dashboard never collects ChatGPT passwords, OpenAI API keys, or Codex session tokens.
             </p>
@@ -177,20 +180,20 @@ export function HealthDiagnosticsPanel({
             {evaluation ? (
               <>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-700">Status: {evaluation.status}</span>
-                  <span className="font-mono text-slate-600">
+                  <span className="font-medium text-[#f5f3ef]">Status: {evaluation.status}</span>
+                  <span className="font-mono text-[#e6bc73]">
                     {processedCount} / {totalCount} candidates ({progressPct}%)
                   </span>
                 </div>
                 <Progress value={progressPct} />
                 {health?.error && (
-                  <div className="rounded-md border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
+                  <div className="rounded-xl border border-rose-400/30 bg-rose-500/12 p-2.5 text-xs text-rose-200">
                     <span className="font-mono font-semibold">{health.error.code}</span>: {health.error.message}
                   </div>
                 )}
               </>
             ) : (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-[#f5f3ef]/55">
                 Upload 10–20 resumes and submit a job description in Intake & JD to monitor live progress.
               </p>
             )}
@@ -206,13 +209,13 @@ function StatusCard({ icon: Icon, label, value, badgeVariant, detail }) {
     <Card>
       <CardContent className="p-4">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted-foreground">{label}</span>
-          <Icon className="h-4 w-4 text-slate-400" />
+          <span className="text-xs font-medium text-[#f5f3ef]/55">{label}</span>
+          <Icon className="h-4 w-4 text-[#f5f3ef]/40" />
         </div>
         <div className="mt-2 flex items-center gap-2">
           <Badge variant={badgeVariant}>{value}</Badge>
         </div>
-        <p className="mt-2 truncate text-[11px] text-slate-500" title={detail}>
+        <p className="mt-2 truncate text-[11px] text-[#f5f3ef]/45" title={detail}>
           {detail}
         </p>
       </CardContent>

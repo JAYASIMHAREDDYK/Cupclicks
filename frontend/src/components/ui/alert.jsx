@@ -3,15 +3,15 @@ import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const alertVariants = cva(
-  'relative w-full rounded-lg border px-4 py-3 text-sm flex items-start gap-3',
+  'relative w-full rounded-xl border px-4 py-3 text-sm flex items-start gap-3 backdrop-blur-md',
   {
     variants: {
       variant: {
-        default: 'bg-white text-slate-800 border-slate-200',
-        info: 'bg-sky-50 text-sky-900 border-sky-200',
-        success: 'bg-emerald-50 text-emerald-900 border-emerald-200',
-        warning: 'bg-amber-50 text-amber-900 border-amber-200',
-        destructive: 'bg-rose-50 text-rose-900 border-rose-200',
+        default: 'border-white/12 bg-white/[0.04] text-[#f5f3ef]',
+        info: 'border-sky-300/25 bg-sky-400/10 text-sky-100',
+        success: 'border-emerald-400/25 bg-emerald-400/10 text-emerald-100',
+        warning: 'border-amber-300/25 bg-amber-300/10 text-amber-100',
+        destructive: 'border-rose-400/30 bg-rose-500/12 text-rose-100',
       },
     },
     defaultVariants: {
@@ -25,9 +25,9 @@ export function Alert({ className, variant, ...props }) {
 }
 
 export function AlertTitle({ className, ...props }) {
-  return <h5 className={cn('font-semibold leading-none tracking-tight mb-1', className)} {...props} />;
+  return <h5 className={cn('mb-1 font-semibold leading-none tracking-tight', className)} {...props} />;
 }
 
 export function AlertDescription({ className, ...props }) {
-  return <div className={cn('text-xs leading-relaxed opacity-90', className)} {...props} />;
+  return <div className={cn('text-xs leading-relaxed opacity-85', className)} {...props} />;
 }

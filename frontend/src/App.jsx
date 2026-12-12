@@ -8,7 +8,6 @@ import { CandidateDetailPanel } from '@/components/candidate/CandidateDetailPane
 import { HealthDiagnosticsPanel } from '@/components/health/HealthDiagnosticsPanel';
 import { JobDescriptionEditor } from '@/components/intake/JobDescriptionEditor';
 import { ResumeUploadZone } from '@/components/intake/ResumeUploadZone';
-import { Sidebar } from '@/components/layout/Sidebar';
 import { TopStatusBar } from '@/components/layout/TopStatusBar';
 import { LeaderboardPanel } from '@/components/leaderboard/LeaderboardPanel';
 import { DynamicRerankPanel } from '@/components/rerank/DynamicRerankPanel';
@@ -99,12 +98,10 @@ function triggerBlobDownload(blob, filename) {
 export default function App() {
   const [activeTab, setActiveTab] = useState('intake');
 
-  // Health state
   const [health, setHealth] = useState(null);
   const [healthLoading, setHealthLoading] = useState(false);
   const [healthNetworkError, setHealthNetworkError] = useState(null);
 
-  // Intake state
   const [files, setFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -114,7 +111,6 @@ export default function App() {
   const [startingEval, setStartingEval] = useState(false);
   const [launchError, setLaunchError] = useState(null);
 
-  // Workflow & Evaluation state
   const [evaluation, setEvaluation] = useState(null);
   const [versionsHistory, setVersionsHistory] = useState([]);
   const [selectedVersion, setSelectedVersion] = useState(1);
@@ -124,7 +120,6 @@ export default function App() {
   const [streamError, setStreamError] = useState(null);
   const stopStreamRef = useRef(null);
 
-  // Rankings, Candidates, Reports, Metrics state
   const [rankingsByVersion, setRankingsByVersion] = useState({});
   const [candidatesById, setCandidatesById] = useState({});
   const [reportsByKey, setReportsByKey] = useState({});
@@ -133,12 +128,10 @@ export default function App() {
   const [candidateError, setCandidateError] = useState(null);
   const [exportingPdf, setExportingPdf] = useState(false);
 
-  // Rerank state
   const [rerankJdState, setRerankJdState] = useState(createInitialJdState);
   const [reranking, setReranking] = useState(false);
   const [rerankError, setRerankError] = useState(null);
 
-  // Metrics state
   const [metricsByVersion, setMetricsByVersion] = useState({});
   const [metricsLoading, setMetricsLoading] = useState(false);
   const [metricsError, setMetricsError] = useState(null);
@@ -180,7 +173,6 @@ export default function App() {
       setRankingsByVersion((prev) => ({ ...prev, [version]: rankingsRes }));
       setEvaluation(rankingsRes.evaluation);
 
-      // Hydrate candidate profiles in bounded batches for leaderboard names & missingInfoCount
       const candidateIds = rankingsRes.rankings.map((r) => r.candidateId);
       if (candidateIds.length > 0) {
         setSelectedCandidateId((curr) => curr || candidateIds[0]);
@@ -402,168 +394,173 @@ export default function App() {
       : null;
 
   return (
-    <div className="flex min-h-screen bg-slate-100/70 text-slate-900">
-      <Sidebar
+    <div className="flex min-h-screen flex-col text-[#f5f3ef]">
+      <TopStatusBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         candidateCount={files.length}
         evaluationVersion={selectedVersion && evaluation ? selectedVersion : null}
         workflowStatus={evaluation?.status || 'idle'}
-        healthCategory={diagnostic.category}
+        diagnostic={diagnostic}
+        health={health}
+        healthLoading={healthLoading}
+        onRefreshHealth={checkHealth}
+        onOpenHealthTab={() => setActiveTab('health')}
+        evaluation={evaluation}
+        streamStatus={streamStatus}
+        processedCount={latestProgress.processed}
+        totalCount={latestProgress.total}
+        onCancelStream={() => stopStreamRef.current?.()}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopStatusBar
-          diagnostic={diagnostic}
-          health={health}
-          healthLoading={healthLoading}
-          onRefreshHealth={checkHealth}
-          onOpenHealthTab={() => setActiveTab('health')}
-          evaluation={evaluation}
-          streamStatus={streamStatus}
-          processedCount={latestProgress.processed}
-          totalCount={latestProgress.total}
-          onCancelStream={() => stopStreamRef.current?.()}
-        />
+      <main className="mx-auto w-full max-w-[1180px] flex-1 px-5 py-8">
+        {launchError && (
+          <Alert variant="destructive" className="mb-6">
+            <AlertTitle>Evaluation Request Error</AlertTitle>
+            <AlertDescription>{launchError}</AlertDescription>
+          </Alert>
+        )}
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-6">
-          {launchError && (
-            <Alert variant="destructive" className="mb-6">
-              <AlertTitle>Evaluation Request Error</AlertTitle>
-              <AlertDescription>{launchError}</AlertDescription>
-            </Alert>
-          )}
-
-          {activeTab === 'intake' && (
-            <div className="space-y-6">
-              <div>
-                <h1 className="text-xl font-bold tracking-tight text-slate-900">
-                  Candidate Batch Intake & Job Requirements
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                  Upload 10–20 candidate resumes and configure job requirements to launch the six-agent Codex screening pipeline.
-                </p>
-              </div>
-
-              <ResumeUploadZone
-                files={files}
-                onFilesChange={(next) => {
-                  setFiles(next);
-                  setUploadedDocs([]);
-                }}
-                uploadProgress={uploadProgress}
-                uploading={uploading}
-                uploadedDocuments={uploadedDocs}
-                uploadError={uploadError}
-                disabled={startingEval}
-              />
-
-              <JobDescriptionEditor
-                jdState={jdState}
-                onChange={setJdState}
-                onStartEvaluation={handleStartEvaluation}
-                canStart={files.length >= 1 && jdState.description.trim().length > 0}
-                submitting={startingEval}
-                onLoadSampleJd={() =>
-                  setJdState((prev) => ({
-                    ...prev,
-                    description: SAMPLE_BENCHMARK_JD,
-                    overrides: {
-                      ...prev.overrides,
-                      mandatorySkills: ['Python', 'FastAPI', 'PostgreSQL', 'Docker', 'REST APIs'],
-                      preferredSkills: ['LangGraph', 'Kubernetes', 'Redis', 'Sentence Transformers'],
-                      minimumRelevantMonths: 36,
-                      education: ['Bachelor of Science in Computer Science'],
-                    },
-                  }))
-                }
-              />
+        {activeTab === 'intake' && (
+          <div className="space-y-6">
+            {/* Editorial Hero Strip inspired by Hiregram.ai */}
+            <div className="py-2">
+              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#e6bc73]">
+                Multi-Agent Resume Intelligence
+              </p>
+              <h1 className="mt-2 text-3xl font-semibold tracking-[-0.025em] text-[#f5f3ef] sm:text-4xl">
+                Screen resumes with evidence,{' '}
+                <span className="font-serif italic font-normal text-[#f3f0e8]/80">
+                  like never before.
+                </span>
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm text-[#f5f3ef]/60">
+                Upload 10–20 candidate resumes and configure job requirements to run six specialised LangGraph &amp; Codex CLI agents—surfacing verified quotes, missing information, and reproducible rankings.
+              </p>
             </div>
-          )}
 
-          {activeTab === 'workflow' && (
-            <MultiAgentWorkflowPanel
-              evaluation={evaluation}
-              agentStates={agentStates}
-              events={events}
-              streamStatus={streamStatus}
-              streamError={streamError}
-              onSelectRankings={() => setActiveTab('leaderboard')}
-            />
-          )}
-
-          {activeTab === 'leaderboard' && (
-            <LeaderboardPanel
-              rankingsData={currentRankings}
-              candidatesById={candidatesById}
-              documentsById={documentsById}
-              onSelectCandidate={handleSelectCandidate}
-              onExportAllPdf={() => handleExportPdf(undefined)}
-              exportingPdf={exportingPdf}
-            />
-          )}
-
-          {activeTab === 'candidate' && (
-            <CandidateDetailPanel
-              rankedList={currentRankings?.rankings || []}
-              selectedCandidateId={selectedCandidateId}
-              onSelectCandidate={handleSelectCandidate}
-              candidate={selectedCandidateId ? candidatesById[selectedCandidateId] : null}
-              report={currentReport}
-              loading={candidateLoading}
-              error={candidateError}
-              onDownloadPdf={(cid) => handleExportPdf(cid)}
-              downloadingPdf={exportingPdf}
-              evaluationId={evaluation?.evaluationId}
-              version={selectedVersion}
-            />
-          )}
-
-          {activeTab === 'rerank' && (
-            <DynamicRerankPanel
-              evaluation={evaluation}
-              rerankJdState={rerankJdState}
-              onChangeRerankJd={setRerankJdState}
-              onTriggerRerank={handleTriggerRerank}
-              reranking={reranking}
-              rerankError={rerankError}
-              rankingsData={currentRankings}
-              candidatesById={candidatesById}
-              versionsHistory={versionsHistory}
-              selectedVersion={selectedVersion}
-              onSelectVersion={(v) => {
-                setSelectedVersion(v);
-                if (evaluation && !rankingsByVersion[v]) {
-                  loadCompletedResults(evaluation.evaluationId, v);
-                }
+            <ResumeUploadZone
+              files={files}
+              onFilesChange={(next) => {
+                setFiles(next);
+                setUploadedDocs([]);
               }}
+              uploadProgress={uploadProgress}
+              uploading={uploading}
+              uploadedDocuments={uploadedDocs}
+              uploadError={uploadError}
+              disabled={startingEval}
             />
-          )}
 
-          {activeTab === 'benchmark' && (
-            <BenchmarkPanel
-              evaluation={evaluation}
-              metrics={currentMetrics}
-              metricsLoading={metricsLoading}
-              metricsError={metricsError}
-              onRefreshMetrics={handleRefreshMetrics}
+            <JobDescriptionEditor
+              jdState={jdState}
+              onChange={setJdState}
+              onStartEvaluation={handleStartEvaluation}
+              canStart={files.length >= 1 && jdState.description.trim().length > 0}
+              submitting={startingEval}
+              onLoadSampleJd={() =>
+                setJdState((prev) => ({
+                  ...prev,
+                  description: SAMPLE_BENCHMARK_JD,
+                  overrides: {
+                    ...prev.overrides,
+                    mandatorySkills: ['Python', 'FastAPI', 'PostgreSQL', 'Docker', 'REST APIs'],
+                    preferredSkills: ['LangGraph', 'Kubernetes', 'Redis', 'Sentence Transformers'],
+                    minimumRelevantMonths: 36,
+                    education: ['Bachelor of Science in Computer Science'],
+                  },
+                }))
+              }
             />
-          )}
+          </div>
+        )}
 
-          {activeTab === 'health' && (
-            <HealthDiagnosticsPanel
-              health={health}
-              diagnostic={diagnostic}
-              healthLoading={healthLoading}
-              networkError={healthNetworkError}
-              onCheckHealth={checkHealth}
-              evaluation={evaluation}
-              processedCount={latestProgress.processed}
-              totalCount={latestProgress.total}
-            />
-          )}
-        </main>
-      </div>
+        {activeTab === 'workflow' && (
+          <MultiAgentWorkflowPanel
+            evaluation={evaluation}
+            agentStates={agentStates}
+            events={events}
+            streamStatus={streamStatus}
+            streamError={streamError}
+            onSelectRankings={() => setActiveTab('leaderboard')}
+          />
+        )}
+
+        {activeTab === 'leaderboard' && (
+          <LeaderboardPanel
+            rankingsData={currentRankings}
+            candidatesById={candidatesById}
+            documentsById={documentsById}
+            onSelectCandidate={handleSelectCandidate}
+            onExportAllPdf={() => handleExportPdf(undefined)}
+            exportingPdf={exportingPdf}
+          />
+        )}
+
+        {activeTab === 'candidate' && (
+          <CandidateDetailPanel
+            rankedList={currentRankings?.rankings || []}
+            selectedCandidateId={selectedCandidateId}
+            onSelectCandidate={handleSelectCandidate}
+            candidate={selectedCandidateId ? candidatesById[selectedCandidateId] : null}
+            report={currentReport}
+            loading={candidateLoading}
+            error={candidateError}
+            onDownloadPdf={(cid) => handleExportPdf(cid)}
+            downloadingPdf={exportingPdf}
+            evaluationId={evaluation?.evaluationId}
+            version={selectedVersion}
+          />
+        )}
+
+        {activeTab === 'rerank' && (
+          <DynamicRerankPanel
+            evaluation={evaluation}
+            rerankJdState={rerankJdState}
+            onChangeRerankJd={setRerankJdState}
+            onTriggerRerank={handleTriggerRerank}
+            reranking={reranking}
+            rerankError={rerankError}
+            rankingsData={currentRankings}
+            candidatesById={candidatesById}
+            versionsHistory={versionsHistory}
+            selectedVersion={selectedVersion}
+            onSelectVersion={(v) => {
+              setSelectedVersion(v);
+              if (evaluation && !rankingsByVersion[v]) {
+                loadCompletedResults(evaluation.evaluationId, v);
+              }
+            }}
+          />
+        )}
+
+        {activeTab === 'benchmark' && (
+          <BenchmarkPanel
+            evaluation={evaluation}
+            metrics={currentMetrics}
+            metricsLoading={metricsLoading}
+            metricsError={metricsError}
+            onRefreshMetrics={handleRefreshMetrics}
+          />
+        )}
+
+        {activeTab === 'health' && (
+          <HealthDiagnosticsPanel
+            health={health}
+            diagnostic={diagnostic}
+            healthLoading={healthLoading}
+            networkError={healthNetworkError}
+            onCheckHealth={checkHealth}
+            evaluation={evaluation}
+            processedCount={latestProgress.processed}
+            totalCount={latestProgress.total}
+          />
+        )}
+      </main>
+
+      <footer className="border-t border-white/10 py-5 text-center text-[11px] text-[#f5f3ef]/45">
+        <span>hiregraph ai · evidence-backed decision support · hiring decisions remain with people</span>
+      </footer>
     </div>
   );
 }

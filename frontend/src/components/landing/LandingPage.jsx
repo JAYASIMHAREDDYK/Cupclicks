@@ -204,7 +204,7 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
             <span className="font-mono text-orange-800">{diagnostic.title}</span>
           </div>
 
-          <h1 className="text-balance font-serif text-[clamp(42px,6.4vw,94px)] font-normal leading-[1.03] tracking-[-0.03em] text-[#1c1917]">
+          <h1 className="text-balance font-serif text-[clamp(32px,8.2vw,92px)] font-normal leading-[1.06] tracking-[-0.03em] text-[#1c1917]">
             The{' '}
             <em className="relative inline-block italic text-[#1c1917]">
               <span className="relative z-10">fastlane</span>
@@ -270,10 +270,10 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
             />
           </div>
 
-          <div className="relative z-10 grid w-full items-center gap-12 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-6">
-              <div className="flex items-center gap-3">
-                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-orange-700">
+          <div className="relative z-10 grid w-full items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="min-w-0 space-y-5 lg:col-span-6 lg:space-y-6">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-orange-700 sm:tracking-[0.22em]">
                   How the Pipeline Operates
                 </p>
                 <span className="rounded-full border border-orange-200 bg-white/85 px-2.5 py-0.5 font-mono text-[10px] text-[#57534e]">
@@ -288,7 +288,7 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
                 />
               </div>
 
-              <h2 className="font-serif text-[clamp(32px,4vw,52px)] font-normal leading-[1.06] tracking-[-0.022em] text-[#1c1917] transition-all duration-300">
+              <h2 className="font-serif text-[clamp(28px,6.6vw,52px)] font-normal leading-[1.08] tracking-[-0.022em] text-[#1c1917] transition-all duration-300">
                 HireGraph {activeChapter.verb}
                 <br />
                 <em className="italic text-orange-700/85">{activeChapter.emphasis}</em>
@@ -297,13 +297,13 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
                 {activeChapter.detail}
               </p>
 
-              <div className="flex flex-wrap gap-2 pt-2">
+              <div className="flex flex-wrap gap-2 pt-1">
                 {AGENT_CHAPTERS.map((chap, idx) => (
                   <button
                     key={chap.id}
                     type="button"
                     onClick={() => selectChapter(idx)}
-                    className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-all ${
+                    className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all sm:px-4 ${
                       chapterIdx === idx
                         ? 'hg-paper-pill border-transparent font-semibold'
                         : 'border-orange-200 bg-white/80 text-[#57534e] hover:bg-[#ffedd5]/60 hover:text-[#1c1917]'
@@ -315,22 +315,22 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="min-w-0 lg:col-span-6">
               <div
                 onPointerMove={handleCardPointerMove}
-                className="hg-glass rounded-3xl p-6 transition-all duration-300"
+                className="hg-glass rounded-3xl p-4 transition-all duration-300 sm:p-6"
               >
-                <div className="flex items-center justify-between border-b border-orange-200/70 pb-4">
-                  <div className="flex items-center gap-2">
-                    <Cpu className="h-4 w-4 text-orange-600" />
-                    <span className="font-mono text-xs text-[#44403c]">{activeChapter.agentTag}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-orange-200/70 pb-4">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <Cpu className="h-4 w-4 shrink-0 text-orange-600" />
+                    <span className="truncate font-mono text-[11px] text-[#44403c] sm:text-xs">{activeChapter.agentTag}</span>
                   </div>
                   <Badge variant="codex">Evidence Verified</Badge>
                 </div>
 
-                <div className="mt-5 space-y-3 text-xs">
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/75 p-4">
-                    <div className="flex items-center justify-between">
+                <div className="mt-4 space-y-3 text-xs sm:mt-5">
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/75 p-3.5 sm:p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-emerald-900">
                         <CheckCircle2 className="mr-1.5 inline h-3.5 w-3.5 text-emerald-600" />
                         {activeChapter.quoteBadge}

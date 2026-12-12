@@ -404,4 +404,17 @@ describe('Six-Agent workflow, leaderboard, evidence viewer, rerank, and benchmar
     fireEvent.click(verifyBtn);
     expect(screen.getByText(/separates true evidence/i)).toBeInTheDocument();
   });
+
+  it('opens mobile navigation menu and switches views', () => {
+    global.IntersectionObserver = class {
+      observe() {}
+      disconnect() {}
+    };
+    render(<App />);
+    const menuBtn = screen.getByRole('button', { name: /Toggle navigation menu/i });
+    fireEvent.click(menuBtn);
+    const healthBtns = screen.getAllByRole('button', { name: /^Health$/i });
+    fireEvent.click(healthBtns[healthBtns.length - 1]);
+    expect(screen.getByText(/Codex CLI &/i)).toBeInTheDocument();
+  });
 });

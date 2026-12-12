@@ -50,9 +50,9 @@ export function SkillTagInput({ label, values, onChange, placeholder }) {
             }
           }}
           placeholder={placeholder}
-          className="h-8 text-xs"
+          className="h-8 min-w-0 flex-1 text-xs"
         />
-        <Button type="button" variant="outline" size="sm" onClick={addTag}>
+        <Button type="button" variant="outline" size="sm" onClick={addTag} className="shrink-0">
           <Plus className="h-3.5 w-3.5" />
           Add
         </Button>
@@ -158,8 +158,8 @@ export function JobDescriptionEditor({
           </div>
         </div>
 
-        <div className="grid gap-4 rounded-2xl border border-stone-200 bg-stone-50/90 p-4 md:grid-cols-2">
-          <div className="md:col-span-2 flex items-center justify-between">
+        <div className="grid gap-4 rounded-2xl border border-stone-200 bg-stone-50/90 p-3.5 sm:p-4 md:grid-cols-2">
+          <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-1">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#1c1917]/75">
               Structured Requirement Overrides (Optional)
             </span>

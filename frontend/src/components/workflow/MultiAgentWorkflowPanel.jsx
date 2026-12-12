@@ -281,7 +281,7 @@ export function MultiAgentWorkflowPanel({
 
       {/* Inspector + Live Event Log */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
               <CardTitle className="text-sm">{selectedMeta.name}</CardTitle>
@@ -342,7 +342,7 @@ export function MultiAgentWorkflowPanel({
           </CardContent>
         </Card>
 
-        <Card>
+            <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-sm">Persisted Workflow Event Log (SSE)</CardTitle>
             <CardDescription>

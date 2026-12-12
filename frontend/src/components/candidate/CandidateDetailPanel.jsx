@@ -159,7 +159,7 @@ export function CandidateDetailPanel({
               aria-label="Switch candidate"
               value={selectedCandidateId}
               onChange={(e) => onSelectCandidate(e.target.value)}
-              className="h-9 rounded-full border border-orange-200 bg-[#fff7ed] px-3.5 text-xs font-medium text-[#1c1917]"
+              className="h-9 w-full max-w-full rounded-full border border-stone-200 bg-white px-3.5 text-xs font-medium text-[#1c1917] sm:w-auto"
             >
               {rankedList.map((r) => (
                 <option key={r.candidateId} value={r.candidateId}>
@@ -214,7 +214,7 @@ export function CandidateDetailPanel({
 
       {profile && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
+          <div className="min-w-0 space-y-6 lg:col-span-7">
             <Tabs defaultValue="matches">
               <TabsList className="w-full justify-start overflow-x-auto">
                 <TabsTrigger value="matches">Skill & Experience Match</TabsTrigger>
@@ -327,8 +327,8 @@ export function CandidateDetailPanel({
                                     assessment.relevance === 'relevant'
                                       ? 'success'
                                       : assessment.relevance === 'irrelevant'
-                                      ? 'warning'
-                                      : 'secondary'
+                                        ? 'warning'
+                                        : 'secondary'
                                   }
                                 >
                                   {assessment.relevance}
@@ -512,7 +512,7 @@ export function CandidateDetailPanel({
             </Tabs>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <Card className="lg:sticky lg:top-24">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-sm">

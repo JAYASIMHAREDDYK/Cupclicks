@@ -5,6 +5,7 @@ from collections import Counter
 import json
 import math
 from pathlib import Path
+import re
 import statistics
 from tempfile import TemporaryDirectory
 
@@ -43,6 +44,41 @@ def synthetic():
             rankGroup=((0, 0, 1, 2, 3)[case] if index < 5 else 4)))
     return dict(name="HireGraph backend synthetic 10", jobDescription=SYNTHETIC_JD, documents=documents,
                 rerank={"overrides": {"mandatorySkills": ["JavaScript"], "minimumRelevantMonths": None}})
+
+
+def lahari_manifest(directory):
+    truth = json.loads((directory / "ground_truth.json").read_text(encoding="utf-8"))
+    primary = truth["jobs"]["primary_jd"]
+    revised = truth["jobs"]["revised_jd"]
+    documents = []
+    for candidate in truth["candidates"]:
+        extracted = candidate["expected_extracted"]
+        expected = candidate["primary_jd"]
+        source = directory / candidate["filename"]
+        low, high = expected["expected_rank_range"]
+        fields = {"/name": extracted["name"]}
+        if not extracted.get("education"):
+            fields["/education"] = []
+        documents.append(dict(
+            filename=source.name, bytes=source.read_bytes(), profileFields=fields,
+            profileCounts={"/employment": extracted["employment_count"]},
+            missingFields=[entry["field"] for entry in expected["missing_information"]],
+            verifiedSkills=expected["verified_skills"], rankGroup=(low + high) / 2,
+        ))
+    return dict(
+        name=f'Lahari ground truth {truth["dataset_version"]}',
+        jobDescription=(directory / primary["file"]).read_text(encoding="utf-8"),
+        documents=documents, missingScope="employment_and_education",
+        rerank=dict(description=(directory / revised["file"]).read_text(encoding="utf-8"),
+                    weights=revised["weights"]),
+    )
+
+
+def missing_label(field):
+    field = re.sub(r"\[(\d+)\]", r"/\1", field).replace(".", "/")
+    if field.startswith("employment/"):
+        return "employment/dates"
+    return field
 
 
 def checked(response, status):
@@ -119,8 +155,17 @@ def measured_accuracy(client, path, snapshot, labels, document_ids):
         for key, expected in label["profileFields"].items():
             field_total += 1
             field_hits += pointer(profile, key) == expected
+        for key, expected in label.get("profileCounts", {}).items():
+            observed = pointer(profile, key)
+            field_total += 1
+            field_hits += isinstance(observed, list) and len(observed) == expected
         missing = {item["field"] for item in profile.get("missingInformation", [])}
-        score_binary(missing, set(label["missingFields"]), missing_counts)
+        expected_missing = set(label["missingFields"])
+        if labels.get("missingScope") == "employment_and_education":
+            scope = {"employment/dates", "education"}
+            missing = {missing_label(field) for field in missing} & scope
+            expected_missing = {missing_label(field) for field in expected_missing} & scope
+        score_binary(missing, expected_missing, missing_counts)
         verified = {canonical(item["requiredSkill"]) for item in row["matches"]["skills"]
                     if item["matchType"] in VERIFIED_SKILLS} if row else set()
         expected = {canonical(item) for item in label["verifiedSkills"]}
@@ -184,7 +229,9 @@ def evaluate(labels, db_path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", type=Path, help="JSON ground-truth manifest. Defaults to ten synthetic resumes.")
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--manifest", type=Path, help="JSON ground-truth manifest. Defaults to ten synthetic resumes.")
+    inputs.add_argument("--lahari-dataset", type=Path, help="Path to Lahari's datasets directory.")
     parser.add_argument("--db", type=Path, help="Persist evaluation versions and reported metrics in this SQLite file.")
     parser.add_argument("--output", type=Path, help="Write a JSON measurement summary.")
     options = parser.parse_args()
@@ -193,6 +240,8 @@ def main():
         for document in labels["documents"]:
             document["bytes"] = (options.manifest.parent / document["file"]).read_bytes()
             document.setdefault("filename", Path(document["file"]).name)
+    elif options.lahari_dataset:
+        labels = lahari_manifest(options.lahari_dataset)
     else:
         labels = synthetic()
         for document in labels["documents"]:

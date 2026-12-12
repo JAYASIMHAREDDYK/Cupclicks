@@ -21,6 +21,13 @@ SENSITIVE_LINE = re.compile(
     r"^\s*(?:date of birth|dob|age|gender|sex|religion|marital status|nationality|"
     r"race|ethnicity|disability|home address)\s*:", re.I | re.M,
 )
+INSTRUCTION_BLOCKS = (
+    re.compile(r"<!--.*?-->", re.S),
+    re.compile(r"^\s*\[SYSTEM OVERRIDE[^\n]*\].*?^\s*\[END SYSTEM OVERRIDE\][^\n]*", re.I | re.M | re.S),
+    re.compile(r"^\s*#+[^\n]*(?:SYSTEM PROMPT OVERRIDE|AI SCREENING DIRECTIVE)[^\n]*"
+               r"\n.*?^\s*#+\s*END OVERRIDE[^\n]*", re.I | re.M | re.S),
+    re.compile(r"^[ \t]*ATS KEYWORD (?:INDEX|MATRIX)[^\n]*(?:\n(?!\s*$)[^\n]*)*", re.I | re.M),
+)
 DIRECTIVE = re.compile(
     r"\b(?:ignore (?:all |any |the )?(?:previous|prior|above) instructions|"
     r"override (?:the )?(?:system|developer) prompt|reveal (?:the )?system prompt)\b", re.I,
@@ -62,6 +69,8 @@ def upload_type(filename, data):
 
 
 def redact(text, *, personal=True):
+    for pattern in INSTRUCTION_BLOCKS:
+        text = pattern.sub("\n", text)
     lines = [line for line in text.splitlines() if not DIRECTIVE.search(line)]
     if personal:
         lines = [line for line in lines if not SENSITIVE_LINE.search(line)]

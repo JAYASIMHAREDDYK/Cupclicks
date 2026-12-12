@@ -10,7 +10,7 @@ from langgraph.graph import END, START, StateGraph
 
 from backend.agents.extraction import ExtractionInput, extract
 from backend.agents.job import analyze_job, apply_overrides
-from backend.agents.matching import MatchingInput, match
+from backend.agents.matching import ContextBatcher, MatchingInput, match
 from backend.agents.ranking import RankingInput, compare_rankings, rank
 from backend.agents.report import ReportInput, report_batch
 from backend.agents.validation import ValidationResult, validate_job, validate_profile
@@ -19,7 +19,7 @@ from backend.services.codex_provider import InferenceError
 from backend.services.documents import ResumeText, parse_resume, redact
 from backend.storage import default_metrics, utc_now
 
-PROFILE_VERSION = "resume-validation-v1"
+PROFILE_VERSION = "resume-validation-v2"
 
 
 @dataclass(frozen=True)
@@ -257,17 +257,18 @@ class EvaluationRun:
         self.begin(name)
         output = {}
 
-        async def candidate(doc_id, profile):
-            try:
-                output[doc_id] = await match(MatchingInput(profile, state["requirements"],
-                    self.version["scoringDate"]), self.embeddings, self.infer(name, doc_id))
-            except InferenceError as exc:
-                self.candidate_failure(doc_id, name, exc)
-            self.progress(name, doc_id)
+        async with ContextBatcher(self.infer(name)) as batcher:
+            async def candidate(doc_id, profile):
+                result = await match(MatchingInput(profile, state["requirements"], self.version["scoringDate"]),
+                                     self.embeddings, batcher.verify)
+                output[doc_id] = result.matches
+                if result.failure:
+                    self.candidate_failure(doc_id, name, result.failure)
+                self.progress(name, doc_id)
 
-        async with asyncio.TaskGroup() as pool:
-            for doc_id, profile in state["profiles"].items():
-                pool.create_task(candidate(doc_id, profile))
+            async with asyncio.TaskGroup() as pool:
+                for doc_id, profile in state["profiles"].items():
+                    pool.create_task(candidate(doc_id, profile))
         self.done(name)
         return {"matches": output}
 

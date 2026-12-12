@@ -89,7 +89,10 @@ authorized uploads and derived data.
    reparse the documents.
 
 A candidate ID is the corresponding document ID. Resumes can fail
-individually and will appear in `candidateFailures`. Reports preserve the
+individually and will appear in `candidateFailures`. If contextual matching
+fails after extraction, the ranking keeps verified evidence and unresolved
+matches earn no credit. Read the candidate failure alongside that ranking.
+Reports preserve the
 verified snapshot if Codex is unavailable during narrative selection and
 label that outcome. Ranking gives credit to verified skills. Transferable
 skills appear separately so reviewers can ask about them. Missing information
@@ -125,3 +128,16 @@ value, `missingFields`, `verifiedSkills`, and an integer `rankGroup`
 where lower ranks are stronger and equal values are ties. `--db` retains the
 evaluation and publishes the measured accuracy in that version's metrics
 response.
+
+To run against Lahari's labelled data, point the benchmark at the
+`datasets/` directory on `lahari-branch`. This can be a separate checkout or
+a temporary archive of that directory.
+
+```sh
+python -m backend.benchmark --lahari-dataset /path/to/datasets --output /tmp/hiregraph-lahari.json
+```
+
+For this dataset, field accuracy checks names, employment record counts and
+explicitly empty education entries. The missing-information comparison uses
+the labelled education and employment-date categories. Ranking correlation
+uses the center of each label's expected rank range, with ties averaged.

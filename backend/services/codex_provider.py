@@ -104,6 +104,9 @@ class CodexInferenceProvider:
             return InferenceError("authentication_failed", "Codex reported an authentication failure.")
         if "model" in diagnostics and any(term in diagnostics for term in ("not supported", "not found", "unavailable", "does not exist")):
             return InferenceError("model_unavailable", "The configured Codex model is unavailable.")
+        if any(term in diagnostics for term in ("stream disconnected", "connection reset", "connection closed",
+                                                "connection refused", "temporarily unavailable", "server error")):
+            return InferenceError("inference_failed", "The Codex service connection ended before completion.", True)
         return InferenceError("inference_failed", "The Codex CLI failed to complete inference.")
 
     async def installation(self):

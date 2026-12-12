@@ -112,6 +112,22 @@ export function LeaderboardPanel({
     return filtered;
   }, [rankingsData, candidatesById, documentsById, search, statusFilter, sortField, sortDir]);
 
+  const kpis = useMemo(() => {
+    if (!rankingsData) return null;
+    const list = rankingsData.rankings || [];
+    const topScore = list[0]?.score ?? null;
+    const strongCount = list.filter((r) => r.score >= 70).length;
+    const flaggedCount = list.filter(
+      (r) => (candidatesById[r.candidateId]?.profile?.missingInformation?.length || 0) > 0
+    ).length;
+    return {
+      rankedCount: list.length,
+      topScore,
+      strongCount,
+      failedOrFlagged: (rankingsData.candidateFailures?.length || 0) + flaggedCount,
+    };
+  }, [rankingsData, candidatesById]);
+
   const chartData = useMemo(() => {
     return rows.slice(0, 15).map((r) => ({
       name: r.displayName.length > 14 ? `${r.displayName.slice(0, 14)}…` : r.displayName,
@@ -195,6 +211,23 @@ export function LeaderboardPanel({
         </Alert>
       )}
 
+      {kpis && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <KpiTile label="Ranked Candidates" value={kpis.rankedCount} sub="Deterministic Python output" />
+          <KpiTile
+            label="Top Candidate Score"
+            value={kpis.topScore !== null ? kpis.topScore.toFixed(2) : '—'}
+            sub="Scale 0–100"
+          />
+          <KpiTile label="Strong Matches (>= 70)" value={kpis.strongCount} sub="Backend-verified score" />
+          <KpiTile
+            label="Flagged / Failed"
+            value={kpis.failedOrFlagged}
+            sub="Missing info or isolated error"
+          />
+        </div>
+      )}
+
       {/* Search & Filters */}
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -274,7 +307,7 @@ export function LeaderboardPanel({
       <Card className="hidden overflow-hidden md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-orange-200/75 bg-[#fffaf2] text-[11px] uppercase tracking-wider text-[#1c1917]/55">
+            <thead className="border-b border-stone-200 bg-stone-50 text-[11px] uppercase tracking-wider text-[#1c1917]/55">
               <tr>
                 <SortHeader label="Rank" field="rank" sortField={sortField} onSort={toggleSort} />
                 <th className="px-4 py-3">Prev</th>
@@ -288,7 +321,7 @@ export function LeaderboardPanel({
                 <th className="px-4 py-3 text-right">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-orange-100">
+            <tbody className="divide-y divide-stone-100">
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="px-4 py-8 text-center text-[#1c1917]/50">
@@ -391,6 +424,18 @@ export function LeaderboardPanel({
         </Card>
       )}
     </div>
+  );
+}
+
+function KpiTile({ label, value, sub }) {
+  return (
+    <Card>
+      <CardContent className="p-4">
+        <div className="text-[11px] font-medium text-stone-500">{label}</div>
+        <div className="mt-1 font-mono text-xl font-bold text-[#1c1917]">{value}</div>
+        <div className="mt-0.5 text-[11px] text-stone-500">{sub}</div>
+      </CardContent>
+    </Card>
   );
 }
 

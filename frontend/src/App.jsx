@@ -1,19 +1,40 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiClient } from '@/api/client';
 import { DEFAULT_WEIGHTS, WORKFLOW_AGENTS } from '@/api/contract';
 import { mapDiagnosticMessage } from '@/api/errors';
 import { subscribeEvaluationStream } from '@/api/sse';
-import { BenchmarkPanel } from '@/components/benchmark/BenchmarkPanel';
-import { CandidateDetailPanel } from '@/components/candidate/CandidateDetailPanel';
 import { HealthDiagnosticsPanel } from '@/components/health/HealthDiagnosticsPanel';
 import { JobDescriptionEditor } from '@/components/intake/JobDescriptionEditor';
 import { ResumeUploadZone } from '@/components/intake/ResumeUploadZone';
 import { LandingPage } from '@/components/landing/LandingPage';
 import { TopStatusBar } from '@/components/layout/TopStatusBar';
-import { LeaderboardPanel } from '@/components/leaderboard/LeaderboardPanel';
-import { DynamicRerankPanel } from '@/components/rerank/DynamicRerankPanel';
-import { MultiAgentWorkflowPanel } from '@/components/workflow/MultiAgentWorkflowPanel';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+
+const MultiAgentWorkflowPanel = lazy(() =>
+  import('@/components/workflow/MultiAgentWorkflowPanel').then((m) => ({
+    default: m.MultiAgentWorkflowPanel,
+  }))
+);
+const LeaderboardPanel = lazy(() =>
+  import('@/components/leaderboard/LeaderboardPanel').then((m) => ({
+    default: m.LeaderboardPanel,
+  }))
+);
+const CandidateDetailPanel = lazy(() =>
+  import('@/components/candidate/CandidateDetailPanel').then((m) => ({
+    default: m.CandidateDetailPanel,
+  }))
+);
+const DynamicRerankPanel = lazy(() =>
+  import('@/components/rerank/DynamicRerankPanel').then((m) => ({
+    default: m.DynamicRerankPanel,
+  }))
+);
+const BenchmarkPanel = lazy(() =>
+  import('@/components/benchmark/BenchmarkPanel').then((m) => ({
+    default: m.BenchmarkPanel,
+  }))
+);
 
 const SAMPLE_BENCHMARK_JD = `Senior Backend & Applied AI Platform Engineer
 Location: Bengaluru / Hybrid
@@ -430,7 +451,14 @@ export default function App() {
           />
         </main>
       ) : (
-      <main className="mx-auto w-full max-w-[1180px] flex-1 px-5 py-8">
+      <main className="mx-auto w-full max-w-[1260px] flex-1 px-5 py-8">
+        <Suspense
+          fallback={
+            <div className="hg-glass rounded-2xl p-8 text-center text-xs text-stone-500">
+              Loading module...
+            </div>
+          }
+        >
         {launchError && (
           <Alert variant="destructive" className="mb-6">
             <AlertTitle>Evaluation Request Error</AlertTitle>
@@ -446,11 +474,15 @@ export default function App() {
               </p>
               <h1 className="mt-2 text-3xl font-semibold tracking-[-0.025em] text-[#1c1917] sm:text-4xl">
                 Screen resumes with evidence,{' '}
-                <span className="bg-gradient-to-r from-amber-600 via-orange-500 to-rose-400 bg-clip-text font-serif italic font-normal text-transparent">
-                  like never before.
+                <span className="relative inline-block font-serif italic font-normal text-[#1c1917]">
+                  <span className="relative z-10">like never before.</span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-[0.08em] -z-0 h-[0.24em] rounded-full bg-gradient-to-r from-[#fef08a] to-[#fed7aa]"
+                  />
                 </span>
               </h1>
-              <p className="mt-2 max-w-2xl text-sm text-[#57534e]">
+              <p className="mt-2 max-w-2xl text-sm text-stone-600">
                 Upload 10–20 candidate resumes and configure job requirements to run six specialised LangGraph &amp; Codex CLI agents—surfacing verified quotes, missing information, and reproducible rankings.
               </p>
             </div>
@@ -572,10 +604,11 @@ export default function App() {
             totalCount={latestProgress.total}
           />
         )}
+        </Suspense>
       </main>
       )}
 
-      <footer className="border-t border-orange-200/70 bg-[#fffaf0]/80 py-5 text-center text-[11px] text-[#78716c]">
+      <footer className="border-t border-stone-200 bg-white/80 py-5 text-center text-[11px] text-stone-500">
         <span>hiregraph ai · evidence-backed decision support · hiring decisions remain with people</span>
       </footer>
     </div>

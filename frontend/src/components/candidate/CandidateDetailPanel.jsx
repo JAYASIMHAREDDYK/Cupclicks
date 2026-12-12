@@ -309,7 +309,7 @@ export function CandidateDetailPanel({
                       profile.employment.map((emp) => {
                         const assessment = employmentRelevanceMap.get(emp.id);
                         return (
-                          <div key={emp.id} className="rounded-xl border border-orange-200/75 bg-white/80 p-3 text-xs">
+                          <div key={emp.id} className="rounded-xl border border-stone-200 bg-white/80 p-3 text-xs">
                             <div className="flex flex-wrap items-start justify-between gap-2">
                               <div>
                                 <div className="font-semibold text-[#1c1917]">
@@ -360,7 +360,7 @@ export function CandidateDetailPanel({
                         <p className="text-[#1c1917]/55">None extracted.</p>
                       ) : (
                         profile.projects.map((p) => (
-                          <div key={p.id} className="rounded-xl border border-orange-200/75 bg-white/80 p-2.5">
+                          <div key={p.id} className="rounded-xl border border-stone-200 bg-white/80 p-2.5">
                             <div className="font-semibold text-[#1c1917]">{p.name ?? <UnknownNull />}</div>
                             {p.description && <p className="mt-1 text-[#1c1917]/70">{p.description}</p>}
                             <EvidenceButtons ids={p.evidenceIds} onSelect={setHighlightedEvidenceId} />
@@ -379,7 +379,7 @@ export function CandidateDetailPanel({
                     </CardHeader>
                     <CardContent className="space-y-3 text-xs">
                       {profile.education.map((ed, i) => (
-                        <div key={i} className="rounded-xl border border-orange-200/75 bg-white/80 p-2.5">
+                        <div key={i} className="rounded-xl border border-stone-200 bg-white/80 p-2.5">
                           <div className="font-semibold text-[#1c1917]">
                             {ed.qualification ?? <UnknownNull />} {ed.fieldOfStudy ? `in ${ed.fieldOfStudy}` : ''}
                           </div>
@@ -388,7 +388,7 @@ export function CandidateDetailPanel({
                         </div>
                       ))}
                       {profile.certifications.map((cert, i) => (
-                        <div key={i} className="flex items-center justify-between rounded-xl border border-orange-200/75 bg-[#fffaf2] p-2">
+                        <div key={i} className="flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50 p-2">
                           <span className="flex items-center gap-1.5 font-medium text-[#1c1917]">
                             <Award className="h-3.5 w-3.5 text-[#ea580c]" />
                             {cert.name}
@@ -498,7 +498,7 @@ export function CandidateDetailPanel({
                         <h4 className="mb-2 font-semibold text-[#1c1917]">Review Recommendations</h4>
                         <div className="space-y-2">
                           {report.recommendations.map((rec, idx) => (
-                            <div key={idx} className="rounded-xl border border-orange-200/75 bg-[#fffaf2] p-3">
+                            <div key={idx} className="rounded-xl border border-stone-200 bg-stone-50 p-3">
                               <p className="text-[#1c1917]/90">{rec.summary}</p>
                               <EvidenceButtons ids={rec.evidenceIds} onSelect={setHighlightedEvidenceId} />
                             </div>
@@ -537,7 +537,7 @@ export function CandidateDetailPanel({
                           'rounded-xl border p-3 text-xs transition-all',
                           active
                             ? 'border-orange-400 bg-[#ffedd5]/90 ring-2 ring-orange-300/70'
-                            : 'border-orange-200/75 bg-white/80 hover:border-orange-300'
+                            : 'border-stone-200 bg-white/80 hover:border-orange-300'
                         )}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -566,7 +566,7 @@ export function CandidateDetailPanel({
 
 function UnknownNull() {
   return (
-    <span className="rounded-full border border-orange-200/75 bg-[#fef9c3]/75 px-2 py-0.5 font-mono text-[10px] text-[#1c1917]/55">
+    <span className="rounded-full border border-stone-200 bg-[#fef9c3]/75 px-2 py-0.5 font-mono text-[10px] text-[#1c1917]/55">
       Unknown (null)
     </span>
   );
@@ -604,7 +604,7 @@ function SkillBucketCard({ title, icon: Icon, variant, items, emptyText, onSelec
           <p className="text-[#1c1917]/55">{emptyText}</p>
         ) : (
           items.map((item) => (
-            <div key={item.requirementId} className="rounded-xl border border-orange-200/75 bg-white/80 p-2.5">
+            <div key={item.requirementId} className="rounded-xl border border-stone-200 bg-white/80 p-2.5">
               <div className="flex items-center justify-between gap-1">
                 <span className="font-semibold text-[#1c1917]">{item.requiredSkill}</span>
                 <Badge variant={variant} className="text-[10px]">

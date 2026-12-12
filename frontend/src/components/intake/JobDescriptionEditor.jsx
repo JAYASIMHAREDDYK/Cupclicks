@@ -158,7 +158,7 @@ export function JobDescriptionEditor({
           </div>
         </div>
 
-        <div className="grid gap-4 rounded-2xl border border-orange-200/75 bg-[#fffaf2]/90 p-4 md:grid-cols-2">
+        <div className="grid gap-4 rounded-2xl border border-stone-200 bg-stone-50/90 p-4 md:grid-cols-2">
           <div className="md:col-span-2 flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#1c1917]/75">
               Structured Requirement Overrides (Optional)
@@ -220,7 +220,7 @@ export function JobDescriptionEditor({
           </div>
         </div>
 
-        <div className="space-y-3 rounded-2xl border border-orange-200/75 bg-[#fffaf2]/90 p-4">
+        <div className="space-y-3 rounded-2xl border border-stone-200 bg-stone-50/90 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="text-xs font-semibold uppercase tracking-wider text-[#1c1917]/85">
@@ -273,7 +273,7 @@ export function JobDescriptionEditor({
         </div>
 
         {showStartButton && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-orange-200/75 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
             <p className="text-xs text-[#1c1917]/55">
               Starts parallel Resume Extraction & JD Analysis followed by Validation, Skill Matching, Deterministic Ranking, and Report Synthesis.
             </p>

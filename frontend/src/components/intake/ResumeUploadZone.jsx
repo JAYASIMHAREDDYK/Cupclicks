@@ -189,7 +189,7 @@ export function ResumeUploadZone({
         </div>
 
         {uploading && (
-          <div className="space-y-1.5 rounded-xl border border-orange-200/75 bg-[#fffaf2] p-3">
+          <div className="space-y-1.5 rounded-xl border border-stone-200 bg-stone-50 p-3">
             <div className="flex items-center justify-between text-xs font-medium text-[#1c1917]">
               <span>Uploading {files.length} resumes to backend...</span>
               <span className="font-mono text-[#ea580c]">{uploadProgress}%</span>
@@ -259,9 +259,9 @@ export function ResumeUploadZone({
         )}
 
         {files.length > 0 && (
-          <div className="max-h-72 overflow-y-auto rounded-xl border border-orange-200/75 bg-[#fffdf9]/90">
+          <div className="max-h-72 overflow-y-auto rounded-xl border border-stone-200 bg-[#fffdf9]/90">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 border-b border-orange-200/75 bg-[#fff7ed] text-[11px] uppercase tracking-wider text-[#1c1917]/55">
+              <thead className="sticky top-0 border-b border-stone-200 bg-[#fff7ed] text-[11px] uppercase tracking-wider text-[#1c1917]/55">
                 <tr>
                   <th className="px-3 py-2.5">#</th>
                   <th className="px-3 py-2.5">Filename</th>
@@ -271,13 +271,13 @@ export function ResumeUploadZone({
                   <th className="px-3 py-2.5 text-right">Remove</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-orange-100">
+              <tbody className="divide-y divide-stone-100">
                 {files.map((item, idx) => {
                   const ext = getExtension(item.file.name).replace('.', '').toUpperCase();
                   const isDupe = duplicateNames.has(item.id);
                   const stored = uploadedDocuments[idx];
                   return (
-                    <tr key={item.id} className="hover:bg-[#fffaf2]">
+                    <tr key={item.id} className="hover:bg-stone-50">
                       <td className="px-3 py-2 font-mono text-[#1c1917]/60">{idx + 1}</td>
                       <td className="max-w-[220px] truncate px-3 py-2 font-medium text-[#1c1917]">
                         <span className="inline-flex items-center gap-1.5">

@@ -41,7 +41,7 @@ export function TopStatusBar({
       : 'destructive';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-orange-200/70 bg-[#fffdf9]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#fafaf9]/90 backdrop-blur-xl">
       {IS_MOCK_MODE && (
         <div
           role="status"
@@ -54,7 +54,7 @@ export function TopStatusBar({
         </div>
       )}
 
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-5 py-3">
+      <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-2 px-5 py-2.5">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -135,7 +135,7 @@ export function TopStatusBar({
             type="button"
             onClick={onOpenHealthTab}
             title={`API: ${API_BASE_URL}`}
-            className="flex items-center gap-2 rounded-full border border-orange-200 bg-white/85 px-3 py-1.5 text-left transition-colors hover:border-orange-300 hover:bg-[#fff7ed]"
+            className="flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-left shadow-xs transition-colors hover:border-orange-300 hover:bg-[#fff7ed]/60"
           >
             {diagnostic.category === 'ready' ? (
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />

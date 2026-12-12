@@ -103,26 +103,41 @@ const PIPELINE_CARDS = [
 
 export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
   const [chapterIdx, setChapterIdx] = useState(0);
+  const [scrollProg, setScrollProg] = useState(0);
   const [manualLock, setManualLock] = useState(false);
   const storyRef = useRef(null);
   const activeChapter = AGENT_CHAPTERS[chapterIdx];
 
-  // Scroll-scrubbed chapter choreography across the sticky story viewport
+  // Continuous scroll-scrubbed choreography across the sticky story viewport
   useEffect(() => {
     const onScroll = () => {
-      if (manualLock) return;
       const el = storyRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
       const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
-      const nextIdx = progress < 0.34 ? 0 : progress < 0.68 ? 1 : 2;
-      setChapterIdx((prev) => (prev !== nextIdx ? nextIdx : prev));
+      setScrollProg(progress);
+      if (!manualLock) {
+        const nextIdx = progress < 0.34 ? 0 : progress < 0.68 ? 1 : 2;
+        setChapterIdx((prev) => (prev !== nextIdx ? nextIdx : prev));
+      }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, [manualLock]);
+
+  const interpPanX = manualLock
+    ? activeChapter.orb.panX
+    : scrollProg < 0.5
+    ? -0.55 + (scrollProg / 0.5) * 1.0
+    : 0.45 - ((scrollProg - 0.5) / 0.5) * 0.45;
+  const interpPanY = manualLock
+    ? activeChapter.orb.panY
+    : scrollProg < 0.5
+    ? 0.06 - (scrollProg / 0.5) * 0.11
+    : -0.05 + ((scrollProg - 0.5) / 0.5) * 0.13;
+  const interpZoom = manualLock ? activeChapter.orb.zoom : 1.15 - scrollProg * 0.21;
 
   const selectChapter = (idx) => {
     setManualLock(true);
@@ -187,7 +202,15 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
           </div>
 
           <h1 className="text-balance font-serif text-[clamp(42px,6.4vw,94px)] font-normal leading-[1.03] tracking-[-0.03em] text-[#1c1917]">
-            The <em className="bg-gradient-to-r from-amber-600 via-orange-500 to-rose-500 bg-clip-text italic text-transparent">fastlane</em> to evidence-based hiring.
+            The{' '}
+            <em className="relative inline-block italic text-[#1c1917]">
+              <span className="relative z-10">fastlane</span>
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-[0.09em] -z-0 h-[0.26em] rounded-full bg-gradient-to-r from-[#fef08a] to-[#fed7aa]"
+              />
+            </em>{' '}
+            to evidence-based hiring.
           </h1>
 
           <p className="mt-5 max-w-[54ch] text-balance text-[clamp(15px,1.35vw,19px)] leading-[1.5] text-[#57534e]">
@@ -237,9 +260,9 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
             <OrbShaderCanvas
               particleCount={24000}
               pointSize={17}
-              panX={activeChapter.orb.panX}
-              panY={activeChapter.orb.panY}
-              zoom={activeChapter.orb.zoom}
+              panX={interpPanX}
+              panY={interpPanY}
+              zoom={interpZoom}
               glow={0.95}
             />
           </div>

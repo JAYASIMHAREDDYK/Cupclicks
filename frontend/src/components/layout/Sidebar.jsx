@@ -45,10 +45,10 @@ export function Sidebar({
             type="button"
             onClick={() => onSelectTab(item.id)}
             className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400',
               active
                 ? 'hg-paper-pill font-semibold'
-                : 'text-[#57534e] hover:bg-[#ffedd5]/70 hover:text-[#1c1917]'
+                : 'text-stone-600 hover:bg-stone-100 hover:text-[#1c1917]'
             )}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" />

@@ -23,6 +23,25 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CHART_TOOLTIP_STYLE } from '@/lib/utils';
 
+const REVISED_BENCHMARK_JD = `Applied AI & Kubernetes Orchestration Specialist (Revised Requirements)
+Location: Bengaluru / Hybrid
+
+Revised hiring focus prioritizing hands-on multi-agent orchestration (LangGraph), Kubernetes production deployments, and shipped AI document projects over raw tenure length.
+
+Mandatory Requirements:
+- 2+ years (24+ months) of production software engineering experience in Python and FastAPI.
+- Production experience with PostgreSQL, Docker, and REST APIs.
+- Hands-on production experience with LangGraph and Kubernetes.
+
+Preferred Requirements:
+- Sentence Transformers / semantic embeddings, Redis caching, and CI/CD pipelines.
+
+Project Expectations:
+- Delivered end-to-end multi-agent, semantic retrieval, or Kubernetes-orchestrated API platforms.
+
+Education:
+- Bachelor's degree in Computer Science, Software Engineering, or equivalent technical discipline.`;
+
 export function DynamicRerankPanel({
   evaluation,
   rerankJdState,
@@ -169,6 +188,33 @@ export function DynamicRerankPanel({
         canStart={evaluation.status === 'completed' && rerankJdState.description.trim().length > 0}
         submitting={reranking}
         submitLabel={`Rerank from v${evaluation.version} (Reuse Cached Profiles)`}
+        onLoadSampleJd={() =>
+          onChangeRerankJd({
+            description: REVISED_BENCHMARK_JD,
+            overrides: {
+              ...rerankJdState.overrides,
+              mandatorySkills: [
+                'Python',
+                'FastAPI',
+                'PostgreSQL',
+                'Docker',
+                'REST APIs',
+                'LangGraph',
+                'Kubernetes',
+              ],
+              preferredSkills: ['Sentence Transformers', 'Redis', 'CI/CD'],
+              minimumRelevantMonths: 24,
+              education: ['Bachelor of Science in Computer Science'],
+            },
+            weights: {
+              mandatorySkills: 30,
+              relevantExperience: 15,
+              preferredSkills: 30,
+              relevantProjects: 20,
+              education: 5,
+            },
+          })
+        }
       />
 
       {comparisonRows.length > 0 && (
@@ -182,7 +228,7 @@ export function DynamicRerankPanel({
               </CardHeader>
               <CardContent className="space-y-2 text-xs">
                 {requirementDiff.map((d) => (
-                  <div key={d.label} className="grid items-center gap-2 rounded-xl border border-orange-200/75 bg-[#fffaf2] p-3 md:grid-cols-12">
+                  <div key={d.label} className="grid items-center gap-2 rounded-xl border border-stone-200 bg-stone-50 p-3 md:grid-cols-12">
                     <span className="font-semibold text-[#1c1917] md:col-span-3">{d.label}</span>
                     <span className="text-[#1c1917]/65 line-through md:col-span-4">{d.before}</span>
                     <ArrowRight className="hidden h-3.5 w-3.5 text-[#ea580c] md:col-span-1 md:block" />
@@ -216,7 +262,7 @@ export function DynamicRerankPanel({
                     </span>
                   </div>
                   {row.reasons.map((rs, i) => (
-                    <div key={i} className="rounded-lg border border-orange-200/70 bg-[#fffaf2] p-2 text-[11px]">
+                    <div key={i} className="rounded-lg border border-stone-200 bg-stone-50 p-2 text-[11px]">
                       <span className="font-semibold">{rs.kind}:</span> {rs.summary}
                     </div>
                   ))}
@@ -237,7 +283,7 @@ export function DynamicRerankPanel({
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-y border-orange-200/75 bg-[#fffaf2] text-[11px] uppercase tracking-wider text-[#1c1917]/55">
+                  <thead className="border-y border-stone-200 bg-stone-50 text-[11px] uppercase tracking-wider text-[#1c1917]/55">
                     <tr>
                       <th className="px-4 py-2.5">Candidate</th>
                       <th className="px-4 py-2.5">Original Rank</th>
@@ -247,7 +293,7 @@ export function DynamicRerankPanel({
                       <th className="px-4 py-2.5">Evidence-Based Movement Reasons</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-orange-100">
+                  <tbody className="divide-y divide-stone-100">
                     {comparisonRows.map((row) => (
                       <tr key={row.candidateId} className="hover:bg-white/80">
                         <td className="px-4 py-3">

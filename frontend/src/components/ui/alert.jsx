@@ -3,15 +3,15 @@ import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const alertVariants = cva(
-  'relative w-full rounded-xl border px-4 py-3 text-sm flex items-start gap-3 backdrop-blur-md',
+  'relative w-full rounded-xl border px-4 py-3 text-sm flex items-start gap-3',
   {
     variants: {
       variant: {
-        default: 'border-orange-200/80 bg-white/90 text-[#1c1917]',
-        info: 'border-orange-300/80 bg-[#fff7ed] text-[#431407]',
-        success: 'border-emerald-300 bg-emerald-50/90 text-emerald-950',
-        warning: 'border-amber-300 bg-[#fefce8] text-amber-950',
-        destructive: 'border-rose-300 bg-rose-50/95 text-rose-950',
+        default: 'border-stone-200 bg-white text-[#1c1917]',
+        info: 'border-sky-200 bg-sky-50/90 text-sky-950',
+        success: 'border-emerald-200 bg-emerald-50/90 text-emerald-950',
+        warning: 'border-amber-300 bg-amber-50/95 text-amber-950',
+        destructive: 'border-rose-200 bg-rose-50/95 text-rose-950',
       },
     },
     defaultVariants: {

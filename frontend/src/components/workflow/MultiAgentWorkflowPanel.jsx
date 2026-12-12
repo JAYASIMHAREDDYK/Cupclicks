@@ -22,7 +22,7 @@ import { cn, formatDurationMs } from '@/lib/utils';
 
 const STATUS_STYLES = {
   pending: {
-    border: 'border-orange-200/75 bg-white/80',
+    border: 'border-stone-200 bg-white/80',
     badge: 'secondary',
     label: 'Pending',
     icon: Clock,
@@ -50,7 +50,7 @@ const STATUS_STYLES = {
     iconClass: 'text-rose-700',
   },
   skipped: {
-    border: 'border-orange-200/75 bg-white/80',
+    border: 'border-stone-200 bg-white/80',
     badge: 'outline',
     label: 'Skipped',
     icon: Clock,
@@ -292,7 +292,7 @@ export function MultiAgentWorkflowPanel({
             <CardDescription>{selectedMeta.description}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-xs">
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-orange-200/75 bg-[#fffaf2] p-3.5">
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-stone-200 bg-stone-50 p-3.5">
               <div>
                 <div className="text-[11px] text-[#1c1917]/50">Execution Status</div>
                 <div className="mt-0.5 font-semibold capitalize text-[#1c1917]">{selectedRuntime.status}</div>
@@ -350,7 +350,7 @@ export function MultiAgentWorkflowPanel({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="max-h-64 space-y-1.5 overflow-y-auto rounded-xl border border-orange-200/75 bg-[#fff8ed] p-3 font-mono text-[11px] text-[#1c1917]/85">
+            <div className="max-h-64 space-y-1.5 overflow-y-auto rounded-xl border border-stone-200 bg-[#fff8ed] p-3 font-mono text-[11px] text-[#1c1917]/85">
               {events.length === 0 ? (
                 <div className="text-[#1c1917]/65">Waiting for backend workflow events...</div>
               ) : (

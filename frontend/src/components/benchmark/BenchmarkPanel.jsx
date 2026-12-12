@@ -130,7 +130,7 @@ export function BenchmarkPanel({
         <CardContent>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {accuracyMetrics.map((m) => (
-              <div key={m.label} className="rounded-xl border border-orange-200/75 bg-[#fffaf2] p-3.5">
+              <div key={m.label} className="rounded-xl border border-stone-200 bg-stone-50 p-3.5">
                 <div className="text-[11px] font-medium text-[#1c1917]/55">{m.label}</div>
                 <div
                   className={`mt-1 font-mono text-lg font-bold ${

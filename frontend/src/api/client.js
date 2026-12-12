@@ -179,7 +179,9 @@ export const apiClient = {
 
   async getRankings(evaluationId, { version, signal } = {}) {
     if (IS_MOCK_MODE) return mockApi.getRankings(evaluationId, { version });
-    const qs = version ? `?version=${encodeURIComponent(version)}` : '';
+    const params = new URLSearchParams({ agentView: 'expanded' });
+    if (version) params.set('version', String(version));
+    const qs = `?${params}`;
     return requestJson(`/api/evaluations/${encodeURIComponent(evaluationId)}/rankings${qs}`, {
       method: 'GET',
       signal,
@@ -214,7 +216,9 @@ export const apiClient = {
 
   async getMetrics(evaluationId, { version, signal } = {}) {
     if (IS_MOCK_MODE) return mockApi.getMetrics(evaluationId, { version });
-    const qs = version ? `?version=${encodeURIComponent(version)}` : '';
+    const params = new URLSearchParams({ agentView: 'expanded' });
+    if (version) params.set('version', String(version));
+    const qs = `?${params}`;
     return requestJson(`/api/evaluations/${encodeURIComponent(evaluationId)}/metrics${qs}`, {
       method: 'GET',
       signal,

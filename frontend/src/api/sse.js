@@ -45,7 +45,7 @@ export function subscribeEvaluationStream({
     currentController = new AbortController();
     onStatusChange?.(retryAttempt > 0 ? 'reconnecting' : 'connecting');
 
-    const params = new URLSearchParams();
+    const params = new URLSearchParams({ agentView: 'expanded' });
     if (version) params.set('version', String(version));
     const qs = params.toString();
     const url = `${API_BASE_URL}/api/evaluations/${encodeURIComponent(evaluationId)}/stream${qs ? `?${qs}` : ''}`;

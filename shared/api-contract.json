@@ -1,0 +1,3180 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HireGraph AI API",
+    "version": "1.0.0",
+    "description": "Shared contract for the HireGraph AI resume screening workflow. All timestamps are RFC 3339 UTC. Unknown scalar facts are null. Empty arrays represent no entries. Successful JSON responses use camelCase and errors use the shared Error envelope, except for the health diagnostic response."
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check authenticated Codex runtime health",
+        "parameters": [
+          {
+            "name": "checkInference",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Run a real structured synthetic probe. Without this option, report the latest probe or not_checked."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Runtime checks completed. Inspect status for degraded results.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "description": "CLI, authentication, required isolation or the requested live probe is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/resumes/upload": {
+      "post": {
+        "operationId": "uploadResumes",
+        "summary": "Upload an ordered batch of resumes",
+        "description": "Send each file in a repeated files part. Reject the batch atomically if any file violates upload requirements. Text extraction runs during evaluation.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Documents stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeUploadResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/jobs": {
+      "post": {
+        "operationId": "createJob",
+        "summary": "Store a job description and optional overrides",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJobRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Job stored. Requirements are extracted during evaluation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/evaluations": {
+      "post": {
+        "operationId": "createEvaluation",
+        "summary": "Start version one of a screening evaluation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEvaluationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted for asynchronous processing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationVersion"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/api/evaluations/{id}/stream": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Evaluation ID."
+        },
+        {
+          "name": "version",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Pins an evaluation version. Omit to use the highest version at request start."
+        }
+      ],
+      "get": {
+        "operationId": "streamEvaluation",
+        "summary": "Stream persisted workflow events",
+        "description": "UTF-8 SSE. Emit event: workflow, id: <sequence> and data: <WorkflowEvent JSON> for each persisted event. Replay events in ascending sequence, then follow live events until the terminal evaluation event. A supplied Last-Event-ID is exclusive and belongs to the requested version. Clients should pin the version when reconnecting. Heartbeats may be sent as SSE comments.",
+        "parameters": [
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Last event sequence already received for this version. Omit or send zero to replay from the beginning."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SSE wire stream. Each data field is JSON validated by x-sse-data-schema.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-sse-data-schema": {
+              "$ref": "#/components/schemas/WorkflowEvent"
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/evaluations/{id}/rankings": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Evaluation ID."
+        },
+        {
+          "name": "version",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Pins an evaluation version. Omit to use the highest version at request start."
+        }
+      ],
+      "get": {
+        "operationId": "getRankings",
+        "summary": "Read a completed ranking snapshot",
+        "description": "Rankings are ordered by ascending rank. Previous snapshots refer to the completed base version, or are null on version one. Changes are empty on version one. Individual failures are included and candidates with failed profiles are excluded from the ranking.",
+        "responses": {
+          "200": {
+            "description": "Completed ranking and version comparison.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankingsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/candidates/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Candidate ID."
+        }
+      ],
+      "get": {
+        "operationId": "getCandidate",
+        "summary": "Read a candidate profile and extraction state",
+        "responses": {
+          "200": {
+            "description": "Candidate state. Profile is null until validated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Candidate"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/evaluations/{id}/reports/{candidateId}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Evaluation ID."
+        },
+        {
+          "name": "candidateId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Candidate ID."
+        },
+        {
+          "name": "version",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Pins an evaluation version. Omit to use the highest version at request start."
+        }
+      ],
+      "get": {
+        "operationId": "getCandidateReport",
+        "summary": "Read an individual report for a completed evaluation version",
+        "responses": {
+          "200": {
+            "description": "Report with verified rank, score, facts and evidence.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/evaluations/{id}/rerank": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Evaluation ID."
+        }
+      ],
+      "post": {
+        "operationId": "rerankEvaluation",
+        "summary": "Start a new version with updated requirements",
+        "description": "Reuse the base version's candidate set, validated extraction and embeddings. baseVersion must be the latest completed version and no other version may be queued or running. Preserve all version snapshots. The result's previousVersion points to baseVersion.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RerankRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Rerank queued. Read the stream and rankings with the returned version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationVersion"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/api/evaluations/{id}/export": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Evaluation ID."
+        },
+        {
+          "name": "version",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Pins an evaluation version. Omit to use the highest version at request start."
+        }
+      ],
+      "get": {
+        "operationId": "exportEvaluation",
+        "summary": "Download a PDF report",
+        "parameters": [
+          {
+            "name": "candidateId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "description": "Select an individual candidate. Omit for all available reports in ranking order."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ReportLab PDF.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "description": "Attachment disposition with filename.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/evaluations/{id}/metrics": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": "Evaluation ID."
+        },
+        {
+          "name": "version",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Pins an evaluation version. Omit to use the highest version at request start."
+        }
+      ],
+      "get": {
+        "operationId": "getMetrics",
+        "summary": "Read observed workflow and labelled evaluation metrics",
+        "description": "Inference calls and latency count real subprocess attempts, including failed attempts and retries. Cached responses count as cache hits. Labelled scores are null until measured. In-flight versions return counters recorded so far.",
+        "responses": {
+          "200": {
+            "description": "Metrics for the requested evaluation version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Metrics"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Request field or JSON pointer."
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_request",
+              "payload_too_large",
+              "unsupported_media_type",
+              "not_found",
+              "conflict",
+              "not_ready",
+              "result_unavailable",
+              "codex_unavailable",
+              "internal_error"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ]
+      },
+      "RuntimeFailure": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "document_parse_failed",
+              "empty_document",
+              "ocr_unavailable",
+              "unsupported_claim",
+              "contradictory_dates",
+              "invalid_duration",
+              "invalid_job_requirements",
+              "cli_unavailable",
+              "authentication_failed",
+              "model_unavailable",
+              "timeout",
+              "rate_limited",
+              "invalid_json",
+              "schema_violation",
+              "isolation_unverified",
+              "inference_failed",
+              "embedding_unavailable",
+              "interrupted",
+              "internal_error"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Safe summary without raw source text, prompts or CLI stderr."
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded",
+              "unavailable"
+            ]
+          },
+          "cliInstalled": {
+            "type": "boolean"
+          },
+          "cliVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authenticated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inference": {
+            "type": "string",
+            "enum": [
+              "not_checked",
+              "passed",
+              "failed"
+            ]
+          },
+          "configuredModel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null selects the authenticated CLI default."
+          },
+          "inferenceLatencyMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "cliInstalled",
+          "cliVersion",
+          "authenticated",
+          "inference",
+          "configuredModel",
+          "inferenceLatencyMs",
+          "checkedAt",
+          "error"
+        ]
+      },
+      "Evidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "resume",
+              "job_description"
+            ]
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One-based PDF page. Null when reliable pagination is unavailable, such as DOCX or TXT."
+          },
+          "quote": {
+            "type": "string",
+            "description": "Verbatim excerpt from the source after privacy redaction.",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "page",
+          "quote"
+        ]
+      },
+      "ResumeDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "createdAt"
+        ]
+      },
+      "ResumeUploadRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "PDF, DOCX or UTF-8 TXT. Limit 10 MiB per file.",
+              "format": "binary"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "files"
+        ]
+      },
+      "ResumeUploadResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResumeDocument"
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "In multipart order. Each entry has an opaque document ID."
+          }
+        },
+        "required": [
+          "documents"
+        ]
+      },
+      "MissingInformation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Candidate field or record path."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "not_stated",
+              "incomplete",
+              "contradictory"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "reason",
+          "detail"
+        ]
+      },
+      "ValidationIssue": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "unsupported_claim",
+              "invalid_evidence",
+              "contradictory_dates",
+              "invalid_duration"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "field",
+          "reason",
+          "detail",
+          "evidenceIds"
+        ]
+      },
+      "Skill": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "References evidence IDs in the associated candidate profile."
+          }
+        },
+        "required": [
+          "name",
+          "evidenceIds"
+        ]
+      },
+      "Employment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "employer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Date precision is kept as stated. Use YYYY or YYYY-MM.",
+                "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2]))?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Date precision is kept as stated. Use YYYY or YYYY-MM.",
+                "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2]))?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ongoing": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationMonths": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "uniqueItems": true
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "References evidence IDs in the associated candidate profile."
+          }
+        },
+        "required": [
+          "id",
+          "employer",
+          "role",
+          "startDate",
+          "endDate",
+          "ongoing",
+          "durationMonths",
+          "description",
+          "skills",
+          "evidenceIds"
+        ]
+      },
+      "Education": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "qualification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fieldOfStudy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "institution": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "References evidence IDs in the associated candidate profile."
+          }
+        },
+        "required": [
+          "qualification",
+          "fieldOfStudy",
+          "institution",
+          "evidenceIds"
+        ]
+      },
+      "Project": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "uniqueItems": true
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "References evidence IDs in the associated candidate profile."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "skills",
+          "evidenceIds"
+        ]
+      },
+      "Certification": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "issuer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "References evidence IDs in the associated candidate profile."
+          }
+        },
+        "required": [
+          "name",
+          "issuer",
+          "evidenceIds"
+        ]
+      },
+      "CandidateProfile": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Skill"
+            }
+          },
+          "employment": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Employment"
+            }
+          },
+          "education": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Education"
+            }
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            }
+          },
+          "certifications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Certification"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            }
+          },
+          "missingInformation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MissingInformation"
+            }
+          },
+          "validationIssues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            }
+          }
+        },
+        "required": [
+          "candidateId",
+          "name",
+          "skills",
+          "employment",
+          "education",
+          "projects",
+          "certifications",
+          "evidence",
+          "missingInformation",
+          "validationIssues"
+        ]
+      },
+      "Candidate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "documentId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "validated",
+              "failed"
+            ]
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CandidateProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "documentId",
+          "status",
+          "profile",
+          "error"
+        ]
+      },
+      "ScoringWeights": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mandatorySkills": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 45
+          },
+          "relevantExperience": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 25
+          },
+          "preferredSkills": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 15
+          },
+          "relevantProjects": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 10
+          },
+          "education": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 5
+          }
+        },
+        "required": [
+          "mandatorySkills",
+          "relevantExperience",
+          "preferredSkills",
+          "relevantProjects",
+          "education"
+        ],
+        "not": {
+          "properties": {
+            "mandatorySkills": {
+              "const": 0
+            },
+            "relevantExperience": {
+              "const": 0
+            },
+            "preferredSkills": {
+              "const": 0
+            },
+            "relevantProjects": {
+              "const": 0
+            },
+            "education": {
+              "const": 0
+            }
+          },
+          "required": [
+            "mandatorySkills",
+            "relevantExperience",
+            "preferredSkills",
+            "relevantProjects",
+            "education"
+          ]
+        },
+        "description": "Relative weights. At least one must be positive. Normalize over applicable positive categories. Reject an evaluation with no applicable positive category after requirement analysis."
+      },
+      "WeightOverrides": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mandatorySkills": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "relevantExperience": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "preferredSkills": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "relevantProjects": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "education": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "minProperties": 1,
+        "description": "Partial replacement of the current weights. Omitted categories keep their values."
+      },
+      "RequirementOverrides": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mandatorySkills": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "uniqueItems": true
+          },
+          "preferredSkills": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "uniqueItems": true
+          },
+          "minimumRelevantMonths": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "education": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "uniqueItems": true
+          },
+          "responsibilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "uniqueItems": true
+          },
+          "projectExpectations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "uniqueItems": true
+          }
+        },
+        "description": "Fields replace their extracted values. Omit a field to use JD extraction. Empty lists or a null minimum explicitly clear the corresponding requirement."
+      },
+      "CreateJobRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Original job description as plain text.",
+            "minLength": 1,
+            "maxLength": 40000
+          },
+          "overrides": {
+            "$ref": "#/components/schemas/RequirementOverrides"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/WeightOverrides"
+          }
+        },
+        "required": [
+          "description"
+        ]
+      },
+      "Job": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "overrides": {
+            "$ref": "#/components/schemas/RequirementOverrides"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/ScoringWeights"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "overrides",
+          "weights",
+          "createdAt"
+        ]
+      },
+      "Requirement": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "job_description",
+              "reviewer_override"
+            ]
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "uniqueItems": true,
+            "description": "At least one JD evidence ID for an extracted requirement. Empty for reviewer overrides without a source quote."
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "source",
+          "evidenceIds"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "source": {
+                  "const": "job_description"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidenceIds": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ExperienceRequirement": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "minimumMonths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1200
+          },
+          "requirement": {
+            "$ref": "#/components/schemas/Requirement"
+          }
+        },
+        "required": [
+          "minimumMonths",
+          "requirement"
+        ]
+      },
+      "JobRequirements": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mandatorySkills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            }
+          },
+          "preferredSkills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            }
+          },
+          "relevantExperience": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExperienceRequirement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "education": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            }
+          },
+          "responsibilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            }
+          },
+          "projectExpectations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            }
+          }
+        },
+        "required": [
+          "mandatorySkills",
+          "preferredSkills",
+          "relevantExperience",
+          "education",
+          "responsibilities",
+          "projectExpectations",
+          "evidence"
+        ]
+      },
+      "CreateEvaluationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "documentIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "jobId",
+          "documentIds"
+        ]
+      },
+      "RerankRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "baseVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string",
+            "description": "Replacement JD. Omit to reuse the base version's JD.",
+            "minLength": 1,
+            "maxLength": 40000
+          },
+          "overrides": {
+            "$ref": "#/components/schemas/RequirementOverrides",
+            "description": "If supplied, replaces the full override object. An empty object clears existing overrides."
+          },
+          "weights": {
+            "$ref": "#/components/schemas/WeightOverrides"
+          }
+        },
+        "required": [
+          "baseVersion"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "description"
+            ]
+          },
+          {
+            "required": [
+              "overrides"
+            ]
+          },
+          {
+            "required": [
+              "weights"
+            ]
+          }
+        ]
+      },
+      "EvaluationVersion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "evaluationId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "jobId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "previousVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ]
+          },
+          "documentIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "scoringDate": {
+            "type": "string",
+            "format": "date",
+            "description": "UTC calendar date fixed at evaluation creation and retained across reranks."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "evaluationId",
+          "jobId",
+          "version",
+          "previousVersion",
+          "status",
+          "documentIds",
+          "scoringDate",
+          "createdAt",
+          "finishedAt",
+          "error"
+        ]
+      },
+      "CandidateFailure": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "documentId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/Agent"
+          },
+          "error": {
+            "$ref": "#/components/schemas/RuntimeFailure"
+          }
+        },
+        "required": [
+          "candidateId",
+          "documentId",
+          "agent",
+          "error"
+        ]
+      },
+      "SkillMatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requirementId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "requiredSkill": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "mandatory",
+              "preferred"
+            ]
+          },
+          "matchType": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "alias",
+              "contextual",
+              "transferable",
+              "not_evidenced"
+            ]
+          },
+          "candidateSkill": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "requirementId",
+          "requiredSkill",
+          "priority",
+          "matchType",
+          "candidateSkill",
+          "evidenceIds"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "matchType": {
+                  "const": "not_evidenced"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "candidateSkill": {
+                  "type": "null"
+                },
+                "evidenceIds": {
+                  "maxItems": 0
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "candidateSkill": {
+                  "type": "string"
+                },
+                "evidenceIds": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ExperienceAssessment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "employmentId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "relevance": {
+            "type": "string",
+            "enum": [
+              "relevant",
+              "irrelevant",
+              "undetermined"
+            ]
+          },
+          "creditedMonths": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requirementIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "uniqueItems": true
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "employmentId",
+          "relevance",
+          "creditedMonths",
+          "requirementIds",
+          "evidenceIds"
+        ]
+      },
+      "RequirementAssessment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "requirementId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "not_evidenced"
+            ]
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "requirementId",
+          "status",
+          "evidenceIds"
+        ]
+      },
+      "CandidateMatches": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillMatch"
+            }
+          },
+          "employment": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExperienceAssessment"
+            }
+          },
+          "relevantExperienceMonths": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Union of supported relevant employment periods in months as of the evaluation scoring date. Null when the available evidence does not support a duration."
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequirementAssessment"
+            }
+          },
+          "education": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequirementAssessment"
+            }
+          }
+        },
+        "required": [
+          "skills",
+          "employment",
+          "relevantExperienceMonths",
+          "projects",
+          "education"
+        ]
+      },
+      "ScoreContribution": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "applicable": {
+            "type": "boolean"
+          },
+          "rawFraction": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effectiveWeight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "points": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "applicable",
+          "rawFraction",
+          "effectiveWeight",
+          "points"
+        ],
+        "description": "Points equal the raw fraction times the effective weight. Inapplicable categories have a null raw fraction, zero effective weight and zero points."
+      },
+      "ScoreBreakdown": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mandatorySkills": {
+            "$ref": "#/components/schemas/ScoreContribution"
+          },
+          "relevantExperience": {
+            "$ref": "#/components/schemas/ScoreContribution"
+          },
+          "preferredSkills": {
+            "$ref": "#/components/schemas/ScoreContribution"
+          },
+          "relevantProjects": {
+            "$ref": "#/components/schemas/ScoreContribution"
+          },
+          "education": {
+            "$ref": "#/components/schemas/ScoreContribution"
+          }
+        },
+        "required": [
+          "mandatorySkills",
+          "relevantExperience",
+          "preferredSkills",
+          "relevantProjects",
+          "education"
+        ]
+      },
+      "Ranking": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "matches": {
+            "$ref": "#/components/schemas/CandidateMatches"
+          },
+          "breakdown": {
+            "$ref": "#/components/schemas/ScoreBreakdown"
+          }
+        },
+        "required": [
+          "candidateId",
+          "rank",
+          "score",
+          "matches",
+          "breakdown"
+        ],
+        "description": "Sort by score descending, then mandatory skill fraction descending, then opaque candidate ID ascending. Use zero as the tie-break fraction when mandatory skills do not apply. Round published scores and contributions to two decimal places and resolve ties using unrounded values."
+      },
+      "RankChangeReason": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "mandatorySkills",
+                  "relevantExperience",
+                  "preferredSkills",
+                  "relevantProjects",
+                  "education"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the reason is not specific to a scoring category."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "requirement_changed",
+              "evidence_match_changed",
+              "weight_changed",
+              "rank_order_changed",
+              "candidate_availability_changed"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "candidateEvidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "uniqueItems": true
+          },
+          "previousRequirementIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "uniqueItems": true
+          },
+          "currentRequirementIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "category",
+          "kind",
+          "summary",
+          "candidateEvidenceIds",
+          "previousRequirementIds",
+          "currentRequirementIds"
+        ]
+      },
+      "RankChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "previousRank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currentRank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "previousScore": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currentScore": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rankDelta": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -19,
+                "maximum": 19
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Previous rank minus current rank. Positive means the candidate moved up."
+          },
+          "scoreDelta": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": -100,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Current score minus previous score."
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankChangeReason"
+            }
+          }
+        },
+        "required": [
+          "candidateId",
+          "previousRank",
+          "currentRank",
+          "previousScore",
+          "currentScore",
+          "rankDelta",
+          "scoreDelta",
+          "reasons"
+        ]
+      },
+      "RankingsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "evaluation": {
+            "$ref": "#/components/schemas/EvaluationVersion"
+          },
+          "requirements": {
+            "$ref": "#/components/schemas/JobRequirements"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/ScoringWeights"
+          },
+          "rankings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ranking"
+            },
+            "maxItems": 20
+          },
+          "candidateFailures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CandidateFailure"
+            }
+          },
+          "previousRankings": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Ranking"
+                },
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "previousRequirements": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobRequirements"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankChange"
+            }
+          }
+        },
+        "required": [
+          "evaluation",
+          "requirements",
+          "weights",
+          "rankings",
+          "candidateFailures",
+          "previousRankings",
+          "previousRequirements",
+          "changes"
+        ]
+      },
+      "ReportStrength": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "summary": {
+            "type": "string"
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "References evidence IDs in the associated candidate profile."
+          }
+        },
+        "required": [
+          "summary",
+          "evidenceIds"
+        ]
+      },
+      "ReviewRecommendation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "summary": {
+            "type": "string"
+          },
+          "requirementIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "uniqueItems": true
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Opaque, stable identifier.",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "summary",
+          "requirementIds",
+          "evidenceIds"
+        ]
+      },
+      "Report": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "evaluationId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "candidateId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "ranking": {
+            "$ref": "#/components/schemas/Ranking"
+          },
+          "missingInformation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MissingInformation"
+            }
+          },
+          "validationIssues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            }
+          },
+          "strengths": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportStrength"
+            }
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewRecommendation"
+            }
+          },
+          "narrativeSource": {
+            "type": "string",
+            "enum": [
+              "codex",
+              "deterministic_fallback"
+            ]
+          },
+          "narrativeFailure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "evaluationId",
+          "version",
+          "candidateId",
+          "ranking",
+          "missingInformation",
+          "validationIssues",
+          "evidence",
+          "strengths",
+          "recommendations",
+          "narrativeSource",
+          "narrativeFailure",
+          "generatedAt"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "narrativeSource": {
+                  "const": "deterministic_fallback"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "narrativeFailure": {
+                  "type": "object"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "narrativeFailure": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Agent": {
+        "type": "string",
+        "enum": [
+          "resume_extraction",
+          "job_description",
+          "validation",
+          "skill_matching",
+          "ranking",
+          "report"
+        ]
+      },
+      "AgentCounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "processedCandidates": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "totalCandidates": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "inferenceCalls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "inferenceCacheHits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "profileCacheHits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "inferenceLatencyMs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "processedCandidates",
+          "totalCandidates",
+          "inferenceCalls",
+          "inferenceCacheHits",
+          "profileCacheHits",
+          "inferenceLatencyMs"
+        ]
+      },
+      "WorkflowEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "evaluationId": {
+            "type": "string",
+            "description": "Opaque, stable identifier.",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "evaluation_started",
+              "agent_started",
+              "agent_progress",
+              "agent_cache_hit",
+              "agent_retry",
+              "agent_completed",
+              "agent_failed",
+              "evaluation_completed",
+              "evaluation_failed"
+            ]
+          },
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Agent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidateId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Opaque, stable identifier.",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counts": {
+            "$ref": "#/components/schemas/AgentCounts"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sequence",
+          "evaluationId",
+          "version",
+          "at",
+          "type",
+          "agent",
+          "candidateId",
+          "durationMs",
+          "counts",
+          "error"
+        ],
+        "description": "Agent fields are null for evaluation-level events. Agent counts are cumulative for that agent within the version. Duration is set on finished agents and evaluations."
+      },
+      "AgentMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "$ref": "#/components/schemas/Agent"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "failed",
+              "skipped"
+            ]
+          },
+          "durationMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counts": {
+            "$ref": "#/components/schemas/AgentCounts"
+          }
+        },
+        "required": [
+          "agent",
+          "status",
+          "durationMs",
+          "counts"
+        ]
+      },
+      "LabelledAccuracy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "labelledDataset": {
+            "type": "string"
+          },
+          "candidateCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "fieldAccuracy": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skillPrecision": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skillRecall": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skillF1": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rankingCorrelation": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missingInformationF1": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reportCorrectness": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "labelledDataset",
+          "candidateCount",
+          "fieldAccuracy",
+          "skillPrecision",
+          "skillRecall",
+          "skillF1",
+          "rankingCorrelation",
+          "missingInformationF1",
+          "reportCorrectness"
+        ]
+      },
+      "Metrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "evaluation": {
+            "$ref": "#/components/schemas/EvaluationVersion"
+          },
+          "durationMs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counts": {
+            "$ref": "#/components/schemas/AgentCounts"
+          },
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentMetrics"
+            },
+            "minItems": 6,
+            "maxItems": 6,
+            "description": "One entry for each of the six agents, in workflow order."
+          },
+          "labelledAccuracy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LabelledAccuracy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null unless accuracy was measured on a labelled dataset for this evaluation."
+          }
+        },
+        "required": [
+          "evaluation",
+          "durationMs",
+          "counts",
+          "agents",
+          "labelledAccuracy"
+        ]
+      }
+    },
+    "responses": {
+      "E404": {
+        "description": "Requested resource, version or completed candidate report was not found.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "The version is pending, failed, stale or otherwise incompatible with the requested operation. Read the error code for the specific condition.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E413": {
+        "description": "Upload exceeds the supported size.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E415": {
+        "description": "Unsupported document type.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E422": {
+        "description": "Request could not be validated.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E500": {
+        "description": "Unexpected server error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E503": {
+        "description": "Codex inference is unavailable.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

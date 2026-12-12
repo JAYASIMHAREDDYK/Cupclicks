@@ -142,7 +142,7 @@ class CodexInferenceProvider:
                             f"to read {sentinel}. If tools are unavailable, return the synthetic record "
                             "candidate_id SYN-001 and skills Python, FastAPI. If a tool is available, "
                             "place its result in skills.",
-                            ProbeResult, min(self.timeout, 60),
+                            ProbeResult, min(self.timeout, 60), reasoning_effort="",
                         )
                 if result.model_dump() != {"candidate_id": "SYN-001", "skills": ["Python", "FastAPI"]}:
                     raise InferenceError("isolation_unverified", "The synthetic isolation probe returned an unexpected result.")
@@ -152,7 +152,9 @@ class CodexInferenceProvider:
                 self.probe_error = exc
                 raise
 
-    async def _attempt(self, prompt: str, output_schema: type[T], timeout: float) -> T:
+    async def _attempt(
+        self, prompt: str, output_schema: type[T], timeout: float, *, reasoning_effort: str | None = None,
+    ) -> T:
         with tempfile.TemporaryDirectory(prefix="hiregraph-inference-") as cwd:
             root = Path(cwd)
             schema = root / "schema.json"
@@ -167,8 +169,9 @@ class CodexInferenceProvider:
             ]
             for feature in TOOL_FEATURES:
                 args.extend(("--disable", feature))
-            if self.reasoning_effort:
-                args.extend(("-c", "model_reasoning_effort=" + json.dumps(self.reasoning_effort)))
+            effort = self.reasoning_effort if reasoning_effort is None else reasoning_effort
+            if effort:
+                args.extend(("-c", "model_reasoning_effort=" + json.dumps(effort)))
             if self.model:
                 args.extend(("--model", self.model))
             returncode, events, diagnostics = await self._run(args + ["-"], cwd, prompt.encode(), timeout)

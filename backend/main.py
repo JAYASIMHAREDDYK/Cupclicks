@@ -211,7 +211,7 @@ def create_app(*, db_path=None, provider_factory=CodexInferenceProvider, embeddi
                 if asyncio.get_running_loop().time() - heartbeat >= 15:
                     yield ": heartbeat\n\n"
                     heartbeat = asyncio.get_running_loop().time()
-                await asyncio.sleep(0.25)
+                await asyncio.sleep(0.1)
 
         return StreamingResponse(data(), media_type="text/event-stream",
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

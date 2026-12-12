@@ -64,6 +64,7 @@ authorized uploads and derived data.
 | --- | --- |
 | `CODEX_BIN` | `codex` |
 | `CODEX_MODEL` | Authenticated CLI default |
+| `CODEX_REASONING_EFFORT` | `low` for shorter inference; use `medium` for more reasoning or leave blank for the CLI default |
 | `CODEX_MAX_CONCURRENCY` | `2` |
 | `CODEX_TIMEOUT_SECONDS` | `120` per attempt |
 | `CODEX_MAX_RETRIES` | `1` retry with backoff |

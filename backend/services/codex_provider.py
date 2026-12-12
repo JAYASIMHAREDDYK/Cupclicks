@@ -55,6 +55,9 @@ class CodexInferenceProvider:
     def __init__(self, cache: Cache | None = None):
         self.binary = os.getenv("CODEX_BIN", "codex")
         self.model = os.getenv("CODEX_MODEL", "").strip() or None
+        self.reasoning_effort = os.getenv("CODEX_REASONING_EFFORT", "low").strip()
+        if self.reasoning_effort not in ("", "low", "medium", "high"):
+            raise ValueError("CODEX_REASONING_EFFORT must be low, medium, high, or blank.")
         self.timeout = float(os.getenv("CODEX_TIMEOUT_SECONDS", "120"))
         self.retries = int(os.getenv("CODEX_MAX_RETRIES", "1"))
         concurrency = int(os.getenv("CODEX_MAX_CONCURRENCY", "2"))
@@ -164,6 +167,8 @@ class CodexInferenceProvider:
             ]
             for feature in TOOL_FEATURES:
                 args.extend(("--disable", feature))
+            if self.reasoning_effort:
+                args.extend(("-c", "model_reasoning_effort=" + json.dumps(self.reasoning_effort)))
             if self.model:
                 args.extend(("--model", self.model))
             returncode, events, diagnostics = await self._run(args + ["-"], cwd, prompt.encode(), timeout)
@@ -204,7 +209,7 @@ class CodexInferenceProvider:
         await self.ensure_ready()
         payload = json.dumps(input_data, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         identity = json.dumps([agent_name, instructions, output_schema.model_json_schema(), self.model,
-                               "codex-cli 0.172.0", payload], sort_keys=True)
+                               "codex-cli 0.172.0", self.reasoning_effort, payload], sort_keys=True)
         key = hashlib.sha256(identity.encode()).hexdigest()
         if self.cache and (stored := self.cache.read_inference(key)) is not None:
             try:

@@ -1,3 +1,4 @@
+import { AgentActivityMap } from './AgentActivityMap';
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -232,6 +233,8 @@ export function MultiAgentWorkflowPanel({
           </Button>
         )}
       </div>
+
+      <AgentActivityMap agents={dynamicAgents} states={agentStates} events={events} onSelect={setSelectedAgentId} />
 
       {/* Summary Telemetry Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -493,7 +496,7 @@ function AgentNodeCard({ meta, runtime, selected, onClick }) {
       type="button"
       onClick={onClick}
       className={cn(
-        'w-full rounded-2xl border p-3 text-left transition-all hover:border-orange-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400',
+        'w-full rounded-2xl border p-3 text-left shadow-[5px_5px_12px_#e9d4c7,inset_2px_2px_5px_#ffffff] transition-all hover:border-orange-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400',
         style.border,
         selected && 'ring-2 ring-orange-400'
       )}

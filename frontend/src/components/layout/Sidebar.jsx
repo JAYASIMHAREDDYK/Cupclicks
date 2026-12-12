@@ -7,11 +7,13 @@ import {
   Layers,
   ShieldAlert,
   SlidersHorizontal,
+  Sparkles,
   UploadCloud,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
+  { id: 'landing', label: 'Overview', icon: Sparkles },
   { id: 'intake', label: 'Intake & JD', icon: UploadCloud },
   { id: 'workflow', label: 'Workflow', icon: GitBranch },
   { id: 'leaderboard', label: 'Leaderboard', icon: Layers },

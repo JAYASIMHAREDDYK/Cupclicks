@@ -8,6 +8,7 @@ import { CandidateDetailPanel } from '@/components/candidate/CandidateDetailPane
 import { HealthDiagnosticsPanel } from '@/components/health/HealthDiagnosticsPanel';
 import { JobDescriptionEditor } from '@/components/intake/JobDescriptionEditor';
 import { ResumeUploadZone } from '@/components/intake/ResumeUploadZone';
+import { LandingPage } from '@/components/landing/LandingPage';
 import { TopStatusBar } from '@/components/layout/TopStatusBar';
 import { LeaderboardPanel } from '@/components/leaderboard/LeaderboardPanel';
 import { DynamicRerankPanel } from '@/components/rerank/DynamicRerankPanel';
@@ -96,7 +97,7 @@ function triggerBlobDownload(blob, filename) {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('intake');
+  const [activeTab, setActiveTab] = useState('landing');
 
   const [health, setHealth] = useState(null);
   const [healthLoading, setHealthLoading] = useState(false);
@@ -413,6 +414,15 @@ export default function App() {
         onCancelStream={() => stopStreamRef.current?.()}
       />
 
+      {activeTab === 'landing' ? (
+        <main className="flex-1">
+          <LandingPage
+            onNavigate={setActiveTab}
+            onRunProbe={() => checkHealth(false)}
+            diagnostic={diagnostic}
+          />
+        </main>
+      ) : (
       <main className="mx-auto w-full max-w-[1180px] flex-1 px-5 py-8">
         {launchError && (
           <Alert variant="destructive" className="mb-6">
@@ -557,6 +567,7 @@ export default function App() {
           />
         )}
       </main>
+      )}
 
       <footer className="border-t border-white/10 py-5 text-center text-[11px] text-[#f5f3ef]/45">
         <span>hiregraph ai · evidence-backed decision support · hiring decisions remain with people</span>

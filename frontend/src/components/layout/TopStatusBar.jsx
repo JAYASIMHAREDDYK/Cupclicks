@@ -59,7 +59,7 @@ export function TopStatusBar({
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => onSelectTab('intake')}
+            onClick={() => onSelectTab('landing')}
             className="group flex items-center gap-2 text-left focus-visible:outline-none"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#f3f0e8] font-mono text-[11px] font-bold text-[#17161a] transition-transform group-hover:scale-105">

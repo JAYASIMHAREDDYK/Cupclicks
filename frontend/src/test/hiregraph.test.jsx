@@ -10,6 +10,7 @@ import { LeaderboardPanel } from '@/components/leaderboard/LeaderboardPanel';
 import { CandidateDetailPanel } from '@/components/candidate/CandidateDetailPanel';
 import { DynamicRerankPanel } from '@/components/rerank/DynamicRerankPanel';
 import { BenchmarkPanel } from '@/components/benchmark/BenchmarkPanel';
+import App from '@/App';
 
 describe('Health diagnostics mapping', () => {
   it('maps all required Codex & backend error states clearly', () => {
@@ -379,5 +380,17 @@ describe('Six-Agent workflow, leaderboard, evidence viewer, rerank, and benchmar
   it('keeps mock mode disabled by default for live backend integration', async () => {
     const { IS_MOCK_MODE } = await import('@/api/client');
     expect(IS_MOCK_MODE).toBe(false);
+  });
+
+  it('starts on the Hiregram-inspired landing page and flows into Intake & JD', () => {
+    global.IntersectionObserver = class {
+      observe() {}
+      disconnect() {}
+    };
+    render(<App />);
+    expect(screen.getByText(/fastlane/i)).toBeInTheDocument();
+    const cta = screen.getByRole('button', { name: /Upload Resumes & Screen/i });
+    fireEvent.click(cta);
+    expect(screen.getByText(/Bulk Resume Intake/i)).toBeInTheDocument();
   });
 });

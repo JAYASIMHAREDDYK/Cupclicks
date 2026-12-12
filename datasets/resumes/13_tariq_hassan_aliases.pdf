@@ -1,0 +1,76 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 851 >>
+stream
+BT
+/F1 10 Tf
+50 760 Td
+13 TL
+(TARIQ HASSAN) Tj T*
+(Platform & Distributed Systems Engineer | tariq.hassan@example.invalid) Tj T*
+() Tj T*
+(SKILLS) Tj T*
+(Py3, FastAPI \(ASGI\), Postgres 15, Dockerfiles & Docker Compose, RESTful HTTP/JSON APIs,) Tj T*
+(k8s, Valkey/Redis, LangGraph state machines, SentenceTransformers) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Senior Platform Engineer | Atlas AI Systems | 2021-01 to Present) Tj T*
+(- Engineered production Py3 and FastAPI ASGI services exposing RESTful HTTP/JSON) Tj T*
+(endpoints.) Tj T*
+(- Operated Postgres 15 databases with automated schema migrations and connection) Tj T*
+(pooling.) Tj T*
+(- Orchestrated multi-agent LangGraph state machines with k8s autoscaling and Docker) Tj T*
+(Compose local stacks.) Tj T*
+(- Integrated SentenceTransformers embeddings and Redis/Valkey semantic caches.) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 429 >>
+stream
+BT
+/F1 10 Tf
+50 760 Td
+13 TL
+(Backend Engineer | NileTech | 2019-06 to 2020-12) Tj T*
+(- Developed containerized Py3 web services using Dockerfiles and Postgres.) Tj T*
+() Tj T*
+(PROJECTS) Tj T*
+(Multi-Agent Document Triage: Production k8s + LangGraph + FastAPI + Postgres 15 platform) Tj T*
+(with SentenceTransformers vector indexing.) Tj T*
+() Tj T*
+(EDUCATION) Tj T*
+(B.Sc. in Computer Engineering | Cairo University) Tj T*
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000001093 00000 n 
+0000001219 00000 n 
+0000001699 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1825
+%%EOF

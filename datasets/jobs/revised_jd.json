@@ -1,0 +1,28 @@
+{
+  "file": "jobs/revised_jd.txt",
+  "mandatory_skills": [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker",
+    "REST APIs",
+    "LangGraph",
+    "Kubernetes"
+  ],
+  "preferred_skills": [
+    "Sentence Transformers",
+    "Redis",
+    "CI/CD"
+  ],
+  "minimum_relevant_months": 24,
+  "education": [
+    "Bachelor's degree in Computer Science or Software Engineering"
+  ],
+  "weights": {
+    "mandatorySkills": 30,
+    "relevantExperience": 15,
+    "preferredSkills": 30,
+    "relevantProjects": 20,
+    "education": 5
+  }
+}

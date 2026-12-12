@@ -1,0 +1,18 @@
+Applied AI & Kubernetes Orchestration Specialist (Revised Requirements)
+Location: Bengaluru / Hybrid
+
+Revised hiring focus prioritizing hands-on multi-agent orchestration (LangGraph), Kubernetes production deployments, and shipped AI document projects over raw tenure length.
+
+Mandatory Requirements:
+- 2+ years (24+ months) of production software engineering experience in Python and FastAPI.
+- Production experience with PostgreSQL, Docker, and REST APIs.
+- Hands-on production experience with LangGraph and Kubernetes.
+
+Preferred Requirements:
+- Sentence Transformers / semantic embeddings, Redis caching, and CI/CD pipelines.
+
+Project Expectations:
+- Delivered end-to-end multi-agent, semantic retrieval, or Kubernetes-orchestrated API platforms.
+
+Education:
+- Bachelor's degree in Computer Science, Software Engineering, or equivalent technical discipline.

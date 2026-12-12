@@ -1,0 +1,19 @@
+CLAIRE DUBOIS
+Full-Stack & Backend Engineer | claire.dubois@example.invalid
+
+SKILLS
+Python, FastAPI, PostgreSQL, Docker, REST APIs, Angular, TypeScript, Redis, Kubernetes
+
+EXPERIENCE
+Backend Engineer | Lumina Studio | 2024-06 to Present (30 months relevant backend)
+- Built Python and FastAPI REST APIs with PostgreSQL and Docker on Kubernetes.
+- Implemented Redis caching for API rate limiting and streaming endpoints.
+
+Frontend Engineer | Lumina Studio | 2022-06 to 2024-05 (24 months frontend only)
+- Built Angular and TypeScript customer portals; did not work on Python backend services.
+
+PROJECTS
+API Gateway Monitor: Containerized FastAPI + PostgreSQL telemetry service deployed to Kubernetes.
+
+EDUCATION
+Master in Computer Science | INSA Lyon

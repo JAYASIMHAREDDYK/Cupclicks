@@ -16,3 +16,17 @@ def test_normalisation_keeps_distinct_technologies():
     assert canonical("Java") != canonical("JavaScript")
     assert not mentions("React", "React Native")
     assert not mentions("SQL", "NoSQL")
+
+
+def test_missing_information_distinguishes_extraction_failure():
+    from backend.agents.missing_information import MissingInformationInput, detect_missing
+    from backend.schemas import CandidateProfile
+
+    failure = detect_missing(MissingInformationInput(None))
+    assert failure.extraction_failed and failure.findings == []
+    profile = CandidateProfile(candidateId="doc", name=None, skills=[], employment=[],
+                               education=[], projects=[], certifications=[], evidence=[],
+                               validationIssues=[], missingInformation=[])
+    result = detect_missing(MissingInformationInput(profile))
+    assert not result.extraction_failed
+    assert {"name", "skills", "employment", "education"} <= {row.field for row in result.findings}

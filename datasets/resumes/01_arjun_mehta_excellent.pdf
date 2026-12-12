@@ -1,0 +1,89 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 1255 >>
+stream
+BT
+/F1 10 Tf
+50 760 Td
+13 TL
+(ARJUN MEHTA) Tj T*
+(Senior Backend & AI Platform Engineer | Bengaluru, India | arjun.mehta@example.invalid) Tj T*
+() Tj T*
+(SUMMARY) Tj T*
+(Backend engineer with 5 years of production experience building high-throughput Python) Tj T*
+(and FastAPI microservices, PostgreSQL schemas, Dockerized deployments, and LangGraph) Tj T*
+(multi-agent pipelines.) Tj T*
+() Tj T*
+(TECHNICAL SKILLS) Tj T*
+(Languages & Frameworks: Python, FastAPI, Pydantic, SQLAlchemy, AsyncIO, REST APIs) Tj T*
+(Databases & Caching: PostgreSQL, Redis) Tj T*
+(Infrastructure & AI: Docker, Kubernetes, GitHub Actions CI/CD, LangGraph, Sentence) Tj T*
+(Transformers) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Senior Software Engineer | Kinetix Cloud Labs | 2022-04 to Present \(ongoing\)) Tj T*
+(- Architected multi-tenant document screening REST APIs using Python, FastAPI, and) Tj T*
+(Pydantic serving 120k daily requests.) Tj T*
+(- Designed normalized PostgreSQL schemas, partial indexes, and connection pooling with) Tj T*
+(SQLAlchemy.) Tj T*
+(- Orchestrated parallel LLM extraction and validation workflows using LangGraph and) Tj T*
+(Redis task queues.) Tj T*
+(- Deployed containerized services on Kubernetes with Docker and automated CI/CD checks.) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 789 >>
+stream
+BT
+/F1 10 Tf
+50 760 Td
+13 TL
+(Software Engineer | FinPulse Technologies | 2020-01 to 2022-03) Tj T*
+(- Built financial ledger ingestion REST APIs in Python and FastAPI backed by PostgreSQL.) Tj T*
+(- Containerized worker microservices using Docker and integrated Redis caching for) Tj T*
+(sub-40ms reads.) Tj T*
+() Tj T*
+(PROJECTS) Tj T*
+(DocuGraph Pipeline) Tj T*
+(- Built an asynchronous PDF/DOCX extraction and semantic retrieval service using) Tj T*
+(FastAPI, Sentence Transformers \(all-MiniLM-L6-v2\), PostgreSQL, and Docker.) Tj T*
+() Tj T*
+(EDUCATION) Tj T*
+(B.Tech in Computer Science and Engineering | National Institute of Technology | 2019) Tj T*
+() Tj T*
+(CERTIFICATIONS) Tj T*
+(Certified Kubernetes Application Developer \(CKAD\) | Cloud Native Computing Foundation) Tj T*
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000001498 00000 n 
+0000001624 00000 n 
+0000002464 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+2590
+%%EOF

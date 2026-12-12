@@ -1,0 +1,21 @@
+MARCUS VANCE
+Backend Software Engineer
+Email: marcus.vance@example.invalid
+
+SKILLS
+Python, FastAPI, PostgreSQL, Docker, REST APIs, LangChain, Redis, CI/CD, GitHub Actions
+
+EXPERIENCE
+Senior Backend Engineer | Meridian AI | 2021-02 to Present
+- Designed and maintained production REST APIs in Python and FastAPI with strict Pydantic validation.
+- Owned PostgreSQL transactional data modeling and Redis caching layers.
+- Built multi-step agentic workflows using LangChain and deployed services with Docker and CI/CD pipelines.
+
+Software Engineer | Brightpath Logistics | 2019-08 to 2021-01
+- Developed Python ETL workers and PostgreSQL reporting APIs running in Docker containers.
+
+PROJECTS
+Async Document Router: Built a containerized FastAPI ingestion engine processing bulk documents into PostgreSQL with Redis pub/sub progress streaming.
+
+EDUCATION
+B.S. in Software Engineering | University of Waterloo

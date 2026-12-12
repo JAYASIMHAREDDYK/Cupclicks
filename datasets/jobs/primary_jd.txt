@@ -1,0 +1,20 @@
+Senior Backend & Applied AI Platform Engineer
+Location: Bengaluru / Hybrid
+
+We are hiring a Senior Backend & Applied AI Platform Engineer to design and scale multi-agent document intelligence services.
+
+Mandatory Requirements:
+- 3+ years (36+ months) of production software engineering experience building backend services in Python and FastAPI.
+- Production experience designing relational data models and queries in PostgreSQL.
+- Hands-on experience containerizing services with Docker and building REST APIs.
+
+Preferred Requirements:
+- Experience orchestrating LLM workflows with LangGraph or LangChain.
+- Familiarity with Kubernetes deployments, Redis caching, and CI/CD pipelines.
+- Experience with sentence embeddings or semantic retrieval systems.
+
+Project Expectations:
+- Architected or delivered production API platforms, asynchronous task pipelines, or automated document/data processing workflows.
+
+Education:
+- Bachelor's degree in Computer Science, Software Engineering, or a closely related technical discipline.

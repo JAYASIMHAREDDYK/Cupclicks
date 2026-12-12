@@ -37,6 +37,7 @@ class InferenceError(Exception):
 class InferenceMetric:
     cache_hit: bool
     elapsed_ms: int
+    retrying: bool = False
 
 
 class Cache(Protocol):
@@ -220,11 +221,15 @@ class CodexInferenceProvider:
             try:
                 async with self.semaphore:
                     start = time.monotonic()
+                    will_retry = False
                     try:
                         result = await self._attempt(prompt, output_schema, timeout or self.timeout)
+                    except InferenceError as exc:
+                        will_retry = exc.retryable and attempt < self.retries
+                        raise
                     finally:
                         if observe:
-                            observe(InferenceMetric(False, round((time.monotonic() - start) * 1000)))
+                            observe(InferenceMetric(False, round((time.monotonic() - start) * 1000), will_retry))
             except InferenceError as exc:
                 if not exc.retryable or attempt >= self.retries:
                     raise

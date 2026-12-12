@@ -58,12 +58,31 @@
 }
 
 .hg-glass {
+  position: relative;
+  isolation: isolate;
   background: var(--hg-glass-wash), var(--hg-glass-bg);
   border: 1px solid var(--hg-glass-border);
   border-top-color: var(--hg-glass-edge);
   box-shadow: var(--hg-glass-shadow);
   backdrop-filter: blur(20px) saturate(145%);
   -webkit-backdrop-filter: blur(20px) saturate(145%);
+}
+
+.hg-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    58% 120% at var(--hg-lx, 50%) var(--hg-ly, 0%),
+    rgba(255, 255, 255, 0.72),
+    rgba(254, 215, 170, 0.16) 45%,
+    transparent 75%
+  );
+  opacity: 0.75;
+  transition: opacity 0.2s ease-out;
 }
 
 .hg-paper-pill {

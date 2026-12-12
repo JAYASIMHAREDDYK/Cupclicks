@@ -268,10 +268,10 @@ describe('Six-Agent workflow, leaderboard, evidence viewer, rerank, and benchmar
       />
     );
 
-    expect(screen.getByText('Arjun Mehta')).toBeInTheDocument();
-    expect(screen.getByText('91.50')).toBeInTheDocument();
+    expect(screen.getAllByText('Arjun Mehta').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('91.50').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('100%')).toBeInTheDocument();
-    expect(screen.getByText('1 flagged')).toBeInTheDocument();
+    expect(screen.getAllByText('1 flagged').length).toBeGreaterThanOrEqual(1);
   });
 
   it('renders candidate evidence excerpts and distinguishes missing info', () => {
@@ -337,7 +337,7 @@ describe('Six-Agent workflow, leaderboard, evidence viewer, rerank, and benchmar
       />
     );
 
-    expect(screen.getByText(/Experience threshold lowered from 36 to 24 months/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Experience threshold lowered from 36 to 24 months/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('#2 (84.00)')).toBeInTheDocument();
     expect(screen.getByText('#1 (91.50)')).toBeInTheDocument();
   });
@@ -392,5 +392,16 @@ describe('Six-Agent workflow, leaderboard, evidence viewer, rerank, and benchmar
     const cta = screen.getByRole('button', { name: /Upload Resumes & Screen/i });
     fireEvent.click(cta);
     expect(screen.getByText(/Bulk Resume Intake/i)).toBeInTheDocument();
+  });
+
+  it('switches chapters in the LandingPage story showcase', () => {
+    global.IntersectionObserver = class {
+      observe() {}
+      disconnect() {}
+    };
+    render(<App />);
+    const verifyBtn = screen.getByRole('button', { name: /02 · Verify/i });
+    fireEvent.click(verifyBtn);
+    expect(screen.getByText(/separates true evidence/i)).toBeInTheDocument();
   });
 });

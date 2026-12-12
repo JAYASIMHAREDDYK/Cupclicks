@@ -53,6 +53,14 @@ export function CandidateDetailPanel({
 }) {
   const [highlightedEvidenceId, setHighlightedEvidenceId] = useState(null);
 
+  const handleJumpToEvidence = (evId) => {
+    setHighlightedEvidenceId(evId);
+    const el = document.getElementById(`evidence-card-${evId}`);
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
   const rankingEntry = useMemo(
     () => (rankedList || []).find((r) => r.candidateId === selectedCandidateId) || report?.ranking || null,
     [rankedList, selectedCandidateId, report]
@@ -233,7 +241,7 @@ export function CandidateDetailPanel({
                     variant="success"
                     items={verifiedSkills}
                     emptyText="No verified matches."
-                    onSelectEvidence={setHighlightedEvidenceId}
+                    onSelectEvidence={handleJumpToEvidence}
                   />
                   <SkillBucketCard
                     title="Transferable Skills"
@@ -241,7 +249,7 @@ export function CandidateDetailPanel({
                     variant="warning"
                     items={transferableSkills}
                     emptyText="No transferable skills identified."
-                    onSelectEvidence={setHighlightedEvidenceId}
+                    onSelectEvidence={handleJumpToEvidence}
                   />
                   <Card>
                     <CardHeader className="pb-2">
@@ -532,11 +540,12 @@ export function CandidateDetailPanel({
                     return (
                       <div
                         key={ev.id}
+                        id={`evidence-card-${ev.id}`}
                         className={cn(
                           'rounded-xl border p-3 text-xs transition-all',
                           active
-                            ? 'border-orange-400 bg-[#fed7aa]/[0.09] ring-1 ring-orange-400/50'
-                            : 'border-orange-200/75 bg-white/80 hover:border-orange-200'
+                            ? 'border-orange-400 bg-[#ffedd5]/90 ring-2 ring-orange-300/70'
+                            : 'border-orange-200/75 bg-white/80 hover:border-orange-300'
                         )}
                       >
                         <div className="flex items-center justify-between gap-2">

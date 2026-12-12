@@ -11,3 +11,7 @@ global.ResizeObserver = ResizeObserverMock;
 if (typeof HTMLCanvasElement !== 'undefined') {
   HTMLCanvasElement.prototype.getContext = () => null;
 }
+
+if (typeof window !== 'undefined') {
+  window.scrollTo = () => {};
+}

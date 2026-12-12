@@ -236,8 +236,50 @@ export function LeaderboardPanel({
         </CardContent>
       </Card>
 
-      {/* Leaderboard Table */}
-      <Card className="overflow-hidden">
+      {/* Mobile Card List */}
+      <div className="space-y-3 md:hidden">
+        {rows.length === 0 ? (
+          <Card>
+            <CardContent className="py-8 text-center text-xs text-[#1c1917]/50">
+              No candidates match the active search or filter criteria.
+            </CardContent>
+          </Card>
+        ) : (
+          rows.map((row) => (
+            <button
+              key={`mob-${row.candidateId}`}
+              type="button"
+              onClick={() => onSelectCandidate(row.candidateId)}
+              className="hg-glass w-full rounded-2xl p-4 text-left transition-all hover:border-orange-300"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm font-bold text-orange-700">#{row.rank}</span>
+                    <MovementBadge delta={row.rankMovement} />
+                  </div>
+                  <div className="mt-1 font-semibold text-[#1c1917]">{row.displayName}</div>
+                  <div className="font-mono text-[10px] text-[#1c1917]/45">{row.candidateId}</div>
+                </div>
+                <div className="text-right">
+                  <div className="font-mono text-lg font-bold text-emerald-700">{row.score.toFixed(2)}</div>
+                  <div className="text-[10px] text-[#1c1917]/45">out of 100</div>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-[#1c1917]/75">
+                <Badge variant="outline">
+                  Mandatory: {row.mandatoryCoverage !== null ? `${row.mandatoryCoverage}%` : 'N/A'}
+                </Badge>
+                <Badge variant="outline">{formatMonthsAsYears(row.relevantExperienceMonths)}</Badge>
+                {row.missingInfoCount > 0 && <Badge variant="warning">{row.missingInfoCount} flagged</Badge>}
+              </div>
+            </button>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Leaderboard Table */}
+      <Card className="hidden overflow-hidden md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-orange-200/75 bg-[#fffaf2] text-[11px] uppercase tracking-wider text-[#1c1917]/55">

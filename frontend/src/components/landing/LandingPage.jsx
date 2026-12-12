@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   ArrowRight,
@@ -22,6 +22,11 @@ const AGENT_CHAPTERS = [
     detail:
       'Parallel Resume Extraction and Job Description agents invoke the authenticated Codex CLI inside isolated sandboxes—keeping unknown facts null and anchoring every skill and role to verbatim quotes.',
     agentTag: 'Agents 01–03 · Extraction, JD & Validation Retry',
+    quote:
+      '“Architected multi-tenant document screening REST APIs using Python, FastAPI, and Pydantic serving 120k daily requests.”',
+    quoteBadge: 'Verified Match · Python / FastAPI / PostgreSQL',
+    pageLabel: 'Page 1',
+    orb: { panX: -0.55, panY: 0.06, zoom: 1.15 },
   },
   {
     id: 'verify',
@@ -30,6 +35,11 @@ const AGENT_CHAPTERS = [
     detail:
       'Skill Matching resolves aliases like Postgres and Kubernetes, protects distinct technologies (Java vs JavaScript, SQL vs NoSQL), and ignores embedded prompt-injection overrides.',
     agentTag: 'Agent 04 · Contextual Skill Verification',
+    quote:
+      '“Engineered production Py3 and FastAPI ASGI services with Postgres 15 and k8s autoscaling; ATS keyword blocks without role evidence rejected.”',
+    quoteBadge: 'Alias Resolved · Py3 / Postgres 15 / k8s',
+    pageLabel: 'Page 2',
+    orb: { panX: 0.45, panY: -0.05, zoom: 1.05 },
   },
   {
     id: 'rerank',
@@ -38,6 +48,11 @@ const AGENT_CHAPTERS = [
     detail:
       'Python Ranking computes weighted scores (45 / 25 / 15 / 10 / 5) with stable tie-breaking, while Report synthesis attaches immutable ranked scores and ReportLab PDF exports.',
     agentTag: 'Agents 05–06 · Deterministic Ranking & Synthesis',
+    quote:
+      '“Version 2 rerank reused 15 validated candidate profiles from SQLite cache and updated rank deltas with evidence-cited movement reasons.”',
+    quoteBadge: 'Immutable Snapshot · v1 → v2 Diff Ready',
+    pageLabel: 'ReportLab PDF',
+    orb: { panX: 0.0, panY: 0.08, zoom: 0.94 },
   },
 ];
 
@@ -88,11 +103,44 @@ const PIPELINE_CARDS = [
 
 export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
   const [chapterIdx, setChapterIdx] = useState(0);
+  const [manualLock, setManualLock] = useState(false);
+  const storyRef = useRef(null);
   const activeChapter = AGENT_CHAPTERS[chapterIdx];
+
+  // Scroll-scrubbed chapter choreography across the sticky story viewport
+  useEffect(() => {
+    const onScroll = () => {
+      if (manualLock) return;
+      const el = storyRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
+      const nextIdx = progress < 0.34 ? 0 : progress < 0.68 ? 1 : 2;
+      setChapterIdx((prev) => (prev !== nextIdx ? nextIdx : prev));
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [manualLock]);
+
+  const selectChapter = (idx) => {
+    setManualLock(true);
+    setChapterIdx(idx);
+    setTimeout(() => setManualLock(false), 1800);
+  };
+
+  const handleCardPointerMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = `${Math.round(((e.clientX - rect.left) / rect.width) * 100)}%`;
+    const y = `${Math.round(((e.clientY - rect.top) / rect.height) * 100)}%`;
+    e.currentTarget.style.setProperty('--hg-lx', x);
+    e.currentTarget.style.setProperty('--hg-ly', y);
+  };
 
   return (
     <div className="relative bg-[#fffdf9] text-[#1c1917]">
-      {/* Hero Viewport with White, Pale Yellow & Peach WebGL Curl-Noise Particle Orb */}
+      {/* Hero Viewport with Bold Peach & Gold WebGL Curl-Noise Particle Orb */}
       <section
         aria-label="HireGraph AI Hero"
         className="relative flex min-h-[calc(100svh-68px)] w-full flex-col items-center justify-center overflow-hidden px-5 py-16"
@@ -106,18 +154,17 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
           }}
         />
 
-        {/* Live WebGL Deep-Peach & Golden-Amber Particle Sphere Shader */}
         <div className="pointer-events-none absolute inset-0">
           <OrbShaderCanvas
             particleCount={56000}
             pointSize={19}
-            panX={chapterIdx === 1 ? -0.15 : chapterIdx === 2 ? 0.15 : 0}
+            panX={0}
+            panY={0}
             zoom={1}
             glow={1}
           />
         </div>
 
-        {/* Light centered scrim so headline stays crisp while keeping the swirling orb bold */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(38%_30%_at_50%_48%,rgba(255,253,249,0.48),transparent_68%)]"
@@ -140,7 +187,7 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
           </div>
 
           <h1 className="text-balance font-serif text-[clamp(42px,6.4vw,94px)] font-normal leading-[1.03] tracking-[-0.03em] text-[#1c1917]">
-            The <em className="bg-gradient-to-r from-amber-600 via-orange-500 to-rose-400 bg-clip-text italic text-transparent">fastlane</em> to evidence-based hiring.
+            The <em className="bg-gradient-to-r from-amber-600 via-orange-500 to-rose-500 bg-clip-text italic text-transparent">fastlane</em> to evidence-based hiring.
           </h1>
 
           <p className="mt-5 max-w-[54ch] text-balance text-[clamp(15px,1.35vw,19px)] leading-[1.5] text-[#57534e]">
@@ -173,81 +220,108 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
 
         <div className="pointer-events-none absolute inset-x-0 bottom-7 z-10 text-center">
           <span className="font-serif text-lg italic tracking-wide text-[#78716c]">
-            Meet HireGraph
+            Scroll to meet HireGraph
           </span>
         </div>
       </section>
 
-      {/* Story Section */}
-      <section className="relative border-t border-orange-200/60 bg-gradient-to-b from-[#fffaf0] to-[#fff7ed] px-5 py-24">
-        <div className="mx-auto grid max-w-[1180px] items-center gap-12 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-orange-700">
-              How the Pipeline Operates
-            </p>
-            <h2 className="font-serif text-[clamp(32px,4vw,52px)] font-normal leading-[1.06] tracking-[-0.022em] text-[#1c1917]">
-              HireGraph {activeChapter.verb}
-              <br />
-              <em className="italic text-orange-700/80">{activeChapter.emphasis}</em>
-            </h2>
-            <p className="max-w-xl text-sm leading-relaxed text-[#57534e]">
-              {activeChapter.detail}
-            </p>
-
-            <div className="flex flex-wrap gap-2 pt-2">
-              {AGENT_CHAPTERS.map((chap, idx) => (
-                <button
-                  key={chap.id}
-                  type="button"
-                  onClick={() => setChapterIdx(idx)}
-                  className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-all ${
-                    chapterIdx === idx
-                      ? 'hg-paper-pill border-transparent font-semibold'
-                      : 'border-orange-200 bg-white/80 text-[#57534e] hover:bg-[#ffedd5]/60 hover:text-[#1c1917]'
-                  }`}
-                >
-                  0{idx + 1} · {chap.id.charAt(0).toUpperCase() + chap.id.slice(1)}
-                </button>
-              ))}
-            </div>
+      {/* Scroll-Choreographed 3-Chapter Story Section */}
+      <section
+        ref={storyRef}
+        aria-label="How HireGraph Works"
+        className="relative border-t border-orange-200/60 bg-gradient-to-b from-[#fffaf0] to-[#fff7ed] lg:min-h-[190vh]"
+      >
+        <div className="mx-auto flex max-w-[1180px] items-center px-5 py-20 lg:sticky lg:top-16 lg:min-h-[calc(100svh-64px)] lg:py-12">
+          {/* Subtle ambient WebGL orb responding to scroll chapters */}
+          <div className="pointer-events-none absolute inset-0 opacity-30">
+            <OrbShaderCanvas
+              particleCount={24000}
+              pointSize={16}
+              panX={activeChapter.orb.panX}
+              panY={activeChapter.orb.panY}
+              zoom={activeChapter.orb.zoom}
+              glow={0.85}
+            />
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="hg-glass rounded-3xl p-6">
-              <div className="flex items-center justify-between border-b border-orange-200/70 pb-4">
-                <div className="flex items-center gap-2">
-                  <Cpu className="h-4 w-4 text-orange-600" />
-                  <span className="font-mono text-xs text-[#44403c]">{activeChapter.agentTag}</span>
-                </div>
-                <Badge variant="codex">Evidence Verified</Badge>
+          <div className="relative z-10 grid w-full items-center gap-12 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-6">
+              <div className="flex items-center gap-3">
+                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-orange-700">
+                  How the Pipeline Operates
+                </p>
+                <span className="rounded-full border border-orange-200 bg-white/80 px-2.5 py-0.5 font-mono text-[10px] text-[#57534e]">
+                  0{chapterIdx + 1} / 03
+                </span>
               </div>
 
-              <div className="mt-5 space-y-3 text-xs">
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-emerald-900">
-                      <CheckCircle2 className="mr-1.5 inline h-3.5 w-3.5 text-emerald-600" />
-                      Verified Match · Python / FastAPI / PostgreSQL
-                    </span>
-                    <span className="font-mono text-[10px] text-emerald-700">Page 1</span>
+              <h2 className="font-serif text-[clamp(32px,4vw,52px)] font-normal leading-[1.06] tracking-[-0.022em] text-[#1c1917] transition-all duration-300">
+                HireGraph {activeChapter.verb}
+                <br />
+                <em className="italic text-orange-700/85">{activeChapter.emphasis}</em>
+              </h2>
+              <p className="max-w-xl text-sm leading-relaxed text-[#57534e]">
+                {activeChapter.detail}
+              </p>
+
+              <div className="flex flex-wrap gap-2 pt-2">
+                {AGENT_CHAPTERS.map((chap, idx) => (
+                  <button
+                    key={chap.id}
+                    type="button"
+                    onClick={() => selectChapter(idx)}
+                    className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-all ${
+                      chapterIdx === idx
+                        ? 'hg-paper-pill border-transparent font-semibold'
+                        : 'border-orange-200 bg-white/80 text-[#57534e] hover:bg-[#ffedd5]/60 hover:text-[#1c1917]'
+                    }`}
+                  >
+                    0{idx + 1} · {chap.id.charAt(0).toUpperCase() + chap.id.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div
+                onPointerMove={handleCardPointerMove}
+                className="hg-glass rounded-3xl p-6 transition-all duration-300"
+              >
+                <div className="flex items-center justify-between border-b border-orange-200/70 pb-4">
+                  <div className="flex items-center gap-2">
+                    <Cpu className="h-4 w-4 text-orange-600" />
+                    <span className="font-mono text-xs text-[#44403c]">{activeChapter.agentTag}</span>
                   </div>
-                  <p className="mt-2 border-l-2 border-emerald-400 pl-3 font-serif text-sm italic text-[#1c1917]/85">
-                    “Architected multi-tenant document screening REST APIs using Python, FastAPI, and Pydantic serving 120k daily requests.”
-                  </p>
+                  <Badge variant="codex">Evidence Verified</Badge>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 pt-1">
-                  <div className="rounded-2xl border border-amber-200/80 bg-[#fefce8] p-3">
-                    <div className="text-[10px] uppercase tracking-wider text-[#78716c]">Unknowns</div>
-                    <div className="mt-1 font-mono text-sm font-semibold text-amber-800">Null-Safe</div>
+                <div className="mt-5 space-y-3 text-xs">
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/75 p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-emerald-900">
+                        <CheckCircle2 className="mr-1.5 inline h-3.5 w-3.5 text-emerald-600" />
+                        {activeChapter.quoteBadge}
+                      </span>
+                      <span className="font-mono text-[10px] text-emerald-700">{activeChapter.pageLabel}</span>
+                    </div>
+                    <p className="mt-2 border-l-2 border-emerald-400 pl-3 font-serif text-sm italic text-[#1c1917]/85">
+                      {activeChapter.quote}
+                    </p>
                   </div>
-                  <div className="rounded-2xl border border-orange-200/80 bg-[#fff7ed] p-3">
-                    <div className="text-[10px] uppercase tracking-wider text-[#78716c]">Injections</div>
-                    <div className="mt-1 font-mono text-sm font-semibold text-emerald-700">Ignored</div>
-                  </div>
-                  <div className="rounded-2xl border border-orange-200/80 bg-white p-3">
-                    <div className="text-[10px] uppercase tracking-wider text-[#78716c]">Scoring</div>
-                    <div className="mt-1 font-mono text-sm font-semibold text-orange-800">45/25/15/10/5</div>
+
+                  <div className="grid grid-cols-3 gap-3 pt-1">
+                    <div className="rounded-2xl border border-amber-200/80 bg-[#fefce8] p-3">
+                      <div className="text-[10px] uppercase tracking-wider text-[#78716c]">Unknowns</div>
+                      <div className="mt-1 font-mono text-sm font-semibold text-amber-800">Null-Safe</div>
+                    </div>
+                    <div className="rounded-2xl border border-orange-200/80 bg-[#fff7ed] p-3">
+                      <div className="text-[10px] uppercase tracking-wider text-[#78716c]">Injections</div>
+                      <div className="mt-1 font-mono text-sm font-semibold text-emerald-700">Ignored</div>
+                    </div>
+                    <div className="rounded-2xl border border-orange-200/80 bg-white p-3">
+                      <div className="text-[10px] uppercase tracking-wider text-[#78716c]">Scoring</div>
+                      <div className="mt-1 font-mono text-sm font-semibold text-orange-800">45/25/15/10/5</div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -286,6 +360,7 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
                   key={card.tab}
                   type="button"
                   onClick={() => onNavigate(card.tab)}
+                  onPointerMove={handleCardPointerMove}
                   className="hg-glass group flex flex-col justify-between rounded-2xl p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-300"
                 >
                   <div>

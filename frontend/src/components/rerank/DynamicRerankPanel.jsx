@@ -200,7 +200,39 @@ export function DynamicRerankPanel({
             </Card>
           )}
 
-          <Card className="overflow-hidden">
+          {/* Mobile Comparison Cards */}
+          <div className="space-y-3 md:hidden">
+            {comparisonRows.map((row) => (
+              <Card key={`mob-cmp-${row.candidateId}`}>
+                <CardContent className="space-y-2 p-4 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-semibold text-[#1c1917]">{row.name}</div>
+                      <div className="font-mono text-[10px] text-[#1c1917]/45">{row.candidateId}</div>
+                    </div>
+                    <Badge variant={row.rankDelta > 0 ? 'success' : row.rankDelta < 0 ? 'destructive' : 'outline'}>
+                      {row.rankDelta > 0 ? `+${row.rankDelta}` : row.rankDelta ?? 0} rank
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between font-mono text-[11px]">
+                    <span className="text-[#1c1917]/60">
+                      Was #{row.previousRank ?? '—'} ({row.previousScore !== null ? row.previousScore.toFixed(2) : '—'})
+                    </span>
+                    <span className="font-bold text-orange-800">
+                      Now #{row.newRank} ({row.newScore.toFixed(2)})
+                    </span>
+                  </div>
+                  {row.reasons.map((rs, i) => (
+                    <div key={i} className="rounded-lg border border-orange-200/70 bg-[#fffaf2] p-2 text-[11px]">
+                      <span className="font-semibold">{rs.kind}:</span> {rs.summary}
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="hidden overflow-hidden md:block">
             <CardHeader>
               <CardTitle className="text-sm">
                 Side-by-Side Ranking Comparison (v{rankingsData.evaluation.previousVersion} vs v{rankingsData.evaluation.version})

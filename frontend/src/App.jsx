@@ -97,7 +97,14 @@ function triggerBlobDownload(blob, filename) {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('landing');
+  const [activeTab, setActiveTabState] = useState('landing');
+
+  const setActiveTab = useCallback((tab) => {
+    setActiveTabState(tab);
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
 
   const [health, setHealth] = useState(null);
   const [healthLoading, setHealthLoading] = useState(false);

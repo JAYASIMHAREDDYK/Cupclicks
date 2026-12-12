@@ -289,3 +289,37 @@ def test_system_overrides_and_keyword_index_are_removed():
     cleaned = redact(text)
     assert "Retail clerk" in cleaned and "B.A. Design" in cleaned
     assert "Fake" not in cleaned and "fake" not in cleaned
+
+
+def test_targeted_retry_and_candidate_failure_isolation(tmp_path):
+    class InitiallyWrong(SyntheticProvider):
+        async def infer(self, agent, instructions, data, schema, observe):
+            result = await super().infer(agent, instructions, data, schema, observe)
+            if agent == "resume_extraction" and not data["retryFields"]:
+                payload = result.model_dump()
+                payload["skills"].append({"name": "Astronomy", "evidenceIds": ["e1"]})
+                return schema.model_validate(payload)
+            return result
+
+    app = create_app(db_path=tmp_path / "retry.sqlite", provider_factory=InitiallyWrong,
+                     embeddings_factory=SyntheticEmbeddings)
+    with TestClient(app) as client:
+        upload = client.post("/api/resumes/upload", files=[
+            ("files", ("valid.txt", b"Name: Test Candidate\nSkills: Java\nJava Developer at Fictional Labs, 2021-01 to 2024-01.")),
+            ("files", ("broken.pdf", b"%PDF-1.7\nThis is not a valid PDF.")),
+        ])
+        ids = [row["id"] for row in upload.json()["documents"]]
+        job = client.post("/api/jobs", json={"description": "Java is required. At least 2 years of relevant experience."})
+        version = client.post("/api/evaluations", json={"jobId": job.json()["id"], "documentIds": ids})
+        path = "/api/evaluations/" + version.json()["evaluationId"]
+        events = read_events(client, path, 1)
+        assert events[-1]["type"] == "evaluation_completed"
+        retries = [item["candidateId"] for item in events if item["type"] == "agent_retry"]
+        assert retries == [ids[0]]
+        result = client.get(path + "/rankings").json()
+        assert len(result["rankings"]) == 1 and result["rankings"][0]["candidateId"] == ids[0]
+        assert result["candidateFailures"][0]["candidateId"] == ids[1]
+        assert result["candidateFailures"][0]["error"]["code"] == "document_parse_failed"
+        assert app.state.provider.resume_calls == 2
+        candidate = client.get(f"/api/candidates/{ids[0]}").json()["profile"]
+        assert [skill["name"] for skill in candidate["skills"]] == ["Java"]

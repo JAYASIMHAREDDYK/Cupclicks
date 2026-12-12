@@ -93,13 +93,14 @@ class SyntheticEmbeddings:
         return {value: [1.0, 0.0] if value == "Java" else [0.0, 1.0] for value in values}
 
 
-def read_events(client, path, version, resume_after=None):
+def read_events(client, path, version, resume_after=None, expanded=False):
     headers = {"Last-Event-ID": str(resume_after)} if resume_after is not None else {}
-    response = client.get(path + "/stream", params={"version": version}, headers=headers)
+    response = client.get(path + "/stream", params={"version": version, "agentView": "expanded" if expanded else "legacy"}, headers=headers)
     assert response.status_code == 200
     events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
-    for event in events:
-        conforms("WorkflowEvent", event)
+    if not expanded:
+        for event in events:
+            conforms("WorkflowEvent", event)
     return events
 
 
@@ -135,6 +136,18 @@ def test_upload_rank_report_rerank_and_cache(tmp_path, monkeypatch):
             "resume_extraction", "job_description", "validation", "skill_matching", "ranking", "report",
         }
         assert read_events(client, path, 1, events[-2]["sequence"]) == events[-1:]
+        from backend.schemas import AGENTS, WorkflowEvent
+        expanded = read_events(client, path, 1, expanded=True)
+        assert {event["agent"] for event in expanded if event["type"] == "agent_completed"} == set(AGENTS)
+        assert [event["sequence"] for event in expanded] == list(range(1, len(expanded) + 1))
+        for event in expanded:
+            WorkflowEvent.model_validate(event)
+        assert read_events(client, path, 1, expanded[-2]["sequence"], expanded=True) == expanded[-1:]
+        detailed = client.get(path + "/metrics?agentView=expanded").json()
+        detail = {row["agent"]: row for row in detailed["agents"]}
+        assert set(detail) == set(AGENTS)
+        assert detail["experience_analysis"]["counts"]["inferenceCalls"] > 0
+        assert detail["report_verification"]["counts"]["processedCandidates"] == 10
         original = client.get(path + "/rankings", params={"version": 1}).json()
         conforms("RankingsResponse", original)
         assert len(original["rankings"]) == 10
@@ -171,6 +184,10 @@ def test_upload_rank_report_rerank_and_cache(tmp_path, monkeypatch):
         assert updated["rankings"][0]["candidateId"] in ids[7:]
         assert app.state.provider.resume_calls == 10
         assert client.get(path + "/metrics").json()["counts"]["profileCacheHits"] == 10
+        reused = {row["agent"]: row["counts"] for row in
+                  client.get(path + "/metrics?agentView=expanded").json()["agents"]}
+        assert reused["document_parsing"]["profileCacheHits"] == 10
+        assert reused["resume_extraction"]["inferenceCalls"] == 0
         assert client.get(path + "/rankings?version=1").json() == original
         assert client.post(path + "/rerank", json={"baseVersion": 1, "weights": {"mandatorySkills": 100}}).status_code == 409
 
@@ -320,6 +337,8 @@ def test_targeted_retry_and_candidate_failure_isolation(tmp_path):
         assert len(result["rankings"]) == 1 and result["rankings"][0]["candidateId"] == ids[0]
         assert result["candidateFailures"][0]["candidateId"] == ids[1]
         assert result["candidateFailures"][0]["error"]["code"] == "document_parse_failed"
+        assert result["candidateFailures"][0]["agent"] == "resume_extraction"
+        assert client.get(path + "/rankings?agentView=expanded").json()["candidateFailures"][0]["agent"] == "document_parsing"
         assert app.state.provider.resume_calls == 2
         candidate = client.get(f"/api/candidates/{ids[0]}").json()["profile"]
         assert [skill["name"] for skill in candidate["skills"]] == ["Java"]

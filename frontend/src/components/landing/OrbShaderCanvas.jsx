@@ -144,17 +144,17 @@ const FRAGMENT_SHADER = `
     if (d > 0.5) discard;
 
     float big = clamp((vSize - 1.0) / 2.0, 0.0, 1.0);
-    float falloff = mix(7.5, 3.2, big);
+    float falloff = mix(4.6, 2.2, big);
     float sprite = exp(-d * falloff);
 
     float depthFade = clamp((uFar - vDepth) / max(0.01, uFar - uNear), 0.0, 1.0);
-    depthFade = 0.22 + 0.78 * depthFade;
+    depthFade = 0.42 + 0.58 * depthFade;
 
-    float densityBoost = 0.42 + 0.58 * smoothstep(0.04, 0.85, vDensity);
+    float densityBoost = 0.65 + 0.35 * smoothstep(0.04, 0.75, vDensity);
     vec3 col = mix(uColor, uColorAccent, vTint);
 
-    float alpha = sprite * depthFade * densityBoost * uOpacity * mix(0.68, 0.34, big);
-    gl_FragColor = vec4(col, alpha);
+    float alpha = sprite * depthFade * densityBoost * uOpacity * mix(0.96, 0.55, big);
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
   }
 `;
 
@@ -212,12 +212,12 @@ function compileShader(gl, type, source) {
 export function OrbShaderCanvas({
   className = '',
   particleCount = 52000,
-  pointSize = 16,
+  pointSize = 19,
   panX = 0,
   panY = 0,
   zoom = 1,
   glow = 1,
-  accentHex = [0.99, 0.85, 0.38],
+  accentHex = [0.88, 0.56, 0.08],
 }) {
   const hostRef = useRef(null);
   const [fallback, setFallback] = useState(false);
@@ -421,16 +421,16 @@ export function OrbShaderCanvas({
       gl.uniformMatrix4fv(locs.uView, false, view);
       gl.uniform1f(locs.uTime, elapsed);
       gl.uniform1f(locs.uLoopDuration, 15.0);
-      gl.uniform1f(locs.uNoiseFreq, 0.6);
-      gl.uniform1f(locs.uNoiseAmp, 0.11);
+      gl.uniform1f(locs.uNoiseFreq, 0.65);
+      gl.uniform1f(locs.uNoiseAmp, 0.15);
       gl.uniform1f(locs.uSize, pointSize);
       gl.uniform1f(locs.uPixelRatio, dpr);
-      gl.uniform1f(locs.uRotationSpeed, 0.025);
+      gl.uniform1f(locs.uRotationSpeed, 0.045);
       gl.uniform1f(locs.uBreathAmp, 0.09);
       gl.uniform1f(locs.uBreathSpeed, 1.45);
-      gl.uniform3f(locs.uColor, 0.97, 0.64, 0.42);
+      gl.uniform3f(locs.uColor, 0.82, 0.33, 0.14);
       gl.uniform3f(locs.uColorAccent, accentHex[0], accentHex[1], accentHex[2]);
-      gl.uniform1f(locs.uOpacity, 0.85 * curGlow);
+      gl.uniform1f(locs.uOpacity, 0.96 * curGlow);
       gl.uniform1f(locs.uNear, near);
       gl.uniform1f(locs.uFar, far);
 

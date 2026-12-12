@@ -106,21 +106,21 @@ export function LandingPage({ onNavigate, onRunProbe, diagnostic }) {
           }}
         />
 
-        {/* Live WebGL Pale-Yellow & Peach Particle Sphere Shader */}
+        {/* Live WebGL Deep-Peach & Golden-Amber Particle Sphere Shader */}
         <div className="pointer-events-none absolute inset-0">
           <OrbShaderCanvas
             particleCount={56000}
-            pointSize={16}
+            pointSize={19}
             panX={chapterIdx === 1 ? -0.15 : chapterIdx === 2 ? 0.15 : 0}
             zoom={1}
             glow={1}
           />
         </div>
 
-        {/* Soft Ivory Scrim for crisp contrast over moving peach/yellow particles */}
+        {/* Light centered scrim so headline stays crisp while keeping the swirling orb bold */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(46%_38%_at_50%_48%,rgba(255,253,249,0.82),transparent_78%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(38%_30%_at_50%_48%,rgba(255,253,249,0.48),transparent_68%)]"
         />
 
         <div className="relative z-10 flex max-w-4xl flex-col items-center text-center">
